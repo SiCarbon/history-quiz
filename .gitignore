@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+books/
+papers/
+*.spec
+*.log
+github-auth-*.txt
+test_*.html
+app/part1.html
+app/part2.js
+data/*.txt
+*.png
+!icon.png
+*.exe

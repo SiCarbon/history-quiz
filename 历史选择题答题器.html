@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>高中历史随机刷题器 · 教材+浙江山东真题</title>
+<style>
+:root{
+  --paper:#f7f4ee; --card:#fffdf8; --ink:#22201d; --ink2:#5b554c; --ink3:#8b8377;
+  --line:#e4ddd0; --accent:#a83b28; --accent-soft:#f6e7e2;
+  --green:#2f6b4f; --green-soft:#e6f1ea; --red:#b3342a; --red-soft:#fbe9e6;
+  --blue:#3c5d7a; --blue-soft:#e8eef4;
+  --shadow:0 2px 14px rgba(60,45,25,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+  font-size:16px;line-height:1.65;}
+body{padding-bottom:36px;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.hidden{display:none !important}
+
+header.top{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:17px;letter-spacing:.5px}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--ink3);letter-spacing:.5px}
+.spacer{flex:1}
+.icon-btn{width:44px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:12.5px;background:#efe9de}
+.icon-btn:active{background:#e5ddce}
+
+.hero{padding:20px 0 4px}
+.hero h1{font-size:23px;margin:0 0 6px;letter-spacing:.5px}
+.hero p{margin:0;color:var(--ink2);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--ink3)}
+.section-title{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px}
+.section-title h2{font-size:14.5px;margin:0;letter-spacing:.5px}
+.section-title em{font-style:normal;font-size:11.5px;color:var(--ink3)}
+
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.chip{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink2);transition:.12s}
+.chip.on{background:var(--accent-soft);border-color:#ddb9ae;color:var(--accent);font-weight:700}
+.chip .n{font-size:11px;color:var(--ink3);margin-left:3px}
+.chip.on .n{color:#b9776a}
+
+.picker{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);margin-bottom:12px}
+.picker .lab{font-size:11.5px;color:var(--ink3);letter-spacing:1px;margin:2px 0 6px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:11px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:120px}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{flex:0 0 auto;min-width:0;padding:7px 13px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.45}
+.big{width:100%;padding:16px;font-size:16px;letter-spacing:2px;border-radius:14px;box-shadow:0 6px 18px rgba(168,59,40,.22)}
+.row-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.quiz-top{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.quiz-top .cnt{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.quiz-top .timer{margin-left:auto;font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pbar{height:4px;background:#eae2d3;border-radius:2px;overflow:hidden;margin-bottom:14px}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow)}
+.qsrc{font-size:11px;color:var(--accent);letter-spacing:.3px;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qsrc .tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#f3ece0;color:var(--ink2);font-size:10.5px;letter-spacing:0}
+.stem{font-size:16.5px;line-height:1.8;margin:0;font-weight:500}
+.stem .mat{display:block;font-weight:400;color:var(--ink2);font-size:14px;background:#f9f5ec;border-left:3px solid #d9cdb8;padding:9px 11px;border-radius:0 8px 8px 0;margin-bottom:10px;line-height:1.75;white-space:pre-wrap}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffdf8;font-size:14.5px;line-height:1.6;transition:.12s}
+.opt:active{background:#f5efe3}
+.opt .k{flex:0 0 auto;width:21px;height:21px;border-radius:50%;border:1px solid #c9bfae;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--ink2);margin-top:1px;font-weight:600}
+.opt.right{border-color:#8fc0a6;background:var(--green-soft)}
+.opt.right .k{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:#dfaeaa;background:var(--red-soft)}
+.opt.wrong .k{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dim{opacity:.6}
+.opt:disabled{cursor:default}
+
+.fb{margin-top:14px;border-radius:12px;padding:12px 13px;font-size:13.5px;line-height:1.75;display:none}
+.fb.show{display:block;animation:up .22s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fb.ok{background:var(--green-soft);border:1px solid #cfe3d6}
+.fb.no{background:var(--red-soft);border:1px solid #f0d2cc}
+.fb .head{font-weight:700;font-size:14px;margin-bottom:4px}
+.fb.ok .head{color:var(--green)}.fb.no .head{color:var(--red)}
+.fb .ref{display:inline-block;margin-top:6px;font-size:11.5px;color:var(--ink3);background:#fff8;border:1px dashed #d5c9b6;border-radius:6px;padding:2px 7px}
+
+.qnav{display:flex;gap:10px;margin-top:16px;align-items:center}
+.qnav .btn{flex:1}
+.fav{flex:0 0 auto;width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:18px;color:#c3b8a5}
+.fav.on{color:#d99b1b;border-color:#e8cf9a;background:#fdf6e6}
+
+.result-hero{text-align:center;padding:18px 0 6px}
+.ring{width:150px;height:150px;margin:6px auto 14px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:conic-gradient(var(--accent) calc(var(--p)*1%), #ece4d6 0);position:relative}
+.ring::before{content:"";position:absolute;inset:9px;background:var(--paper);border-radius:50%}
+.ring b{position:relative;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.ring span{position:relative;font-size:11px;color:var(--ink3);margin-top:4px}
+.result-hero h2{font-size:19px;margin:0 0 4px}
+.result-hero p{margin:0;color:var(--ink2);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center}
+.kv b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.kv span{font-size:11px;color:var(--ink3)}
+
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow)}
+.item .it-q{font-size:14px;line-height:1.7;margin:0 0 6px}
+.item .it-meta{font-size:11px;color:var(--ink3);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item .it-body{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink2);display:none;line-height:1.7}
+.item.open .it-body{display:block}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;background:#f1ebdf;font-size:10.5px;color:var(--ink2)}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+.tag.no{background:var(--red-soft);color:var(--red)}
+.tag.zj{background:var(--red-soft);color:var(--red)}
+.tag.sd{background:var(--blue-soft);color:var(--blue)}
+
+.empty{text-align:center;color:var(--ink3);font-size:13px;padding:40px 0}
+footer.foot{text-align:center;font-size:11px;color:#a8a093;padding:24px 0 8px;line-height:1.8}
+
+.mask{position:fixed;inset:0;background:rgba(30,24,16,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:780px;border-radius:18px 18px 0 0;padding:18px 18px 26px;max-height:80vh;overflow:auto}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet p{font-size:12.5px;color:var(--ink3);margin:0 0 12px}
+.sheet .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sheet .row:last-of-type{border-bottom:none}
+.home-grid{display:block}
+.home-top .stats{margin-top:16px}
+.tipcard{margin-top:24px;background:#f2ecdf;border:1px dashed #d8cdb9;border-radius:14px;padding:15px 17px;font-size:13px;color:var(--ink2);line-height:1.8}
+.tipcard b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+.tipcard p{margin:0 0 5px}
+.tipcard p:last-child{margin-bottom:0}
+footer.foot{margin-top:34px}
+@media (min-width:960px){
+  header.top .top-inner{padding:13px 20px}
+  .brand{font-size:20px}
+  .brand small{font-size:12px}
+  .home-top{display:flex;align-items:flex-end;gap:36px}
+  .home-top .hero{flex:1;padding:30px 0 8px}
+  .home-top .hero h1{font-size:34px}
+  .home-top .hero p{font-size:14.5px}
+  .home-top .stats{flex:0 0 520px;margin:0;gap:10px}
+  .stat{padding:16px 8px}
+  .stat b{font-size:28px}
+  .stat span{font-size:12px}
+  .home-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,.7fr);gap:30px;margin-top:30px;align-items:start}
+  .section-title{margin:22px 0 10px}
+  .section-title h2{font-size:17px}
+  .section-title em{font-size:12.5px}
+  .picker{padding:16px 18px}
+  .chip{font-size:14px;padding:9px 15px}
+  .big{padding:18px;font-size:17px}
+  .card{padding:26px 24px}
+  .stem{font-size:18px}
+  .stem .mat{font-size:15.5px}
+  .opt{font-size:15.5px;padding:13px 14px}
+  #quiz{max-width:900px;margin:0 auto}
+  #result{max-width:960px;margin:0 auto}
+  #listView{max-width:1100px;margin:0 auto}
+}
+@media (min-width:1500px){
+  .wrap,.top-inner{max-width:1360px}
+  .home-top .stats{flex-basis:600px}
+  .home-top .hero h1{font-size:38px}
+  .stem{font-size:19px}
+}
+@media (min-width:2100px){
+  .wrap,.top-inner{max-width:2000px}
+  .brand{font-size:24px}
+  .brand small{font-size:13px}
+  .home-top{gap:56px}
+  .home-top .hero h1{font-size:50px}
+  .home-top .hero p{font-size:18px}
+  .home-top .stats{flex-basis:820px;gap:14px}
+  .stat{padding:22px 10px}
+  .stat b{font-size:38px}
+  .stat span{font-size:14px}
+  .home-grid{grid-template-columns:minmax(0,1.55fr) minmax(440px,.65fr);gap:48px;margin-top:38px}
+  .section-title h2{font-size:20px}
+  .section-title em{font-size:14px}
+  .picker{padding:22px 24px}
+  .chip{font-size:16px;padding:11px 19px}
+  .big{padding:22px;font-size:20px}
+  .tipcard{font-size:15px;padding:20px 22px}
+  .tipcard b{font-size:16px}
+  #quiz{max-width:1040px}
+  #result{max-width:1100px}
+}
+/* ===== 答题页：题面与选项并排 ===== */
+.quiz-main{display:block}
+.quiz-progress{font-size:12px;color:var(--ink3);text-align:center;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.qnav{position:static}
+.qnav .btn{max-width:none}
+@media (min-width:1000px){
+  #quiz{max-width:1320px !important}
+  .quiz-top{margin:22px 0 8px}
+  .quiz-top .cnt{font-size:15px}
+  .quiz-top .timer{font-size:14px}
+  .quiz-progress{display:none}
+  .pbar{margin-bottom:22px;height:5px}
+  .quiz-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.92fr);gap:0;align-items:stretch}
+  .quiz-main .card{padding:32px 34px;border-radius:18px 0 0 18px;border-right:none;display:flex;flex-direction:column}
+  .qsrc{font-size:12px;margin-bottom:14px}
+  .qsrc .tag{font-size:11.5px;padding:2px 8px}
+  .stem{font-size:21px;line-height:1.75}
+  .stem .mat{font-size:15.5px;margin-bottom:16px;padding:14px 16px}
+  .opts{margin:0;padding:32px 30px;border:1px solid var(--line);border-radius:0 18px 18px 0;background:#fcfaf4;gap:12px;justify-content:center}
+  .opt{font-size:17px;padding:16px 18px;border-radius:13px;background:var(--card)}
+  .opt .k{width:26px;height:26px;font-size:13px}
+  .fb{margin-top:18px;font-size:15px}
+  .qnav{margin-top:20px;gap:14px}
+  .qnav .btn{padding:14px 20px;font-size:16px}
+  #result{max-width:1000px !important}
+}
+@media (min-width:2000px){
+  #quiz{max-width:1720px !important}
+  .quiz-main .card{padding:40px 42px}
+  .stem{font-size:25px}
+  .stem .mat{font-size:18px}
+  .opts{padding:40px 36px;gap:16px}
+  .opt{font-size:20px;padding:20px 22px}
+  .fb{font-size:17px}
+}
+@media (min-width:640px){.mask{align-items:center}.sheet{border-radius:18px}}
+@media (max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand{font-size:15px}
+  .brand small{display:none}
+  .icon-btn{width:38px;font-size:12px;padding:0}
+  .wrap{padding:0 12px}
+  .stem{font-size:16px}
+  .big{font-size:15px;letter-spacing:1px;padding:14px}
+  .kv b{font-size:15px}
+  .btn{min-width:0}
+  .row-btns .btn{flex:1 1 calc(50% - 5px)}
+  .row-btns .btn.primary:first-child{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">历史随机刷题器<small>五册教材 + 浙江／山东 2024—2026 真题</small></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnWrong" title="错题本">错题</button>
+    <button class="icon-btn" id="btnFav" title="收藏">★</button>
+    <button class="icon-btn" id="btnSet" title="设置">⋯</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 首页 -->
+  <section id="home">
+    <div class="home-top">
+      <div class="hero">
+        <h1>随机抽题，抽到会为止</h1>
+        <p id="homeSub">题库按考点混合存放，每次随机抽题，不按课文顺序。</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>题库总量</span></div>
+        <div class="stat"><b id="stZt">0</b><span>真题</span></div>
+        <div class="stat"><b id="stDone">0</b><span>已做</span></div>
+        <div class="stat"><b id="stAcc">—</b><span>正确率</span></div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="home-play">
+        <div class="section-title"><h2>抽题范围</h2><em>可叠加年份筛选</em></div>
+        <div class="picker">
+          <div class="chipbar" id="srcChips">
+            <button class="chip on" data-src="all">全部混合<span class="n" id="nAll"></span></button>
+            <button class="chip" data-src="浙江">浙江真题<span class="n" id="nZj"></span></button>
+            <button class="chip" data-src="山东">山东真题<span class="n" id="nSd"></span></button>
+            <button class="chip" data-src="教材">教材考点<span class="n" id="nJc"></span></button>
+            <button class="chip" data-src="wrong">错题<span class="n" id="nWrong"></span></button>
+            <button class="chip" data-src="fav">收藏<span class="n" id="nFav"></span></button>
+          </div>
+          <div class="lab" style="margin-top:12px">年份（仅真题）</div>
+          <div class="chipbar" id="yearChips">
+            <button class="chip on" data-year="all">全部</button>
+            <button class="chip" data-year="2026">2026</button>
+            <button class="chip" data-year="2025">2025</button>
+            <button class="chip" data-year="2024">2024</button>
+          </div>
+        </div>
+
+        <div class="section-title"><h2>本组题量</h2></div>
+        <div class="chipbar" id="cntChips" style="margin-bottom:16px">
+          <button class="chip" data-cnt="10">10 题</button>
+          <button class="chip on" data-cnt="20">20 题</button>
+          <button class="chip" data-cnt="30">30 题</button>
+          <button class="chip" data-cnt="50">50 题</button>
+          <button class="chip" data-cnt="all">全部</button>
+        </div>
+
+        <button class="btn primary big" id="btnStart">开 始 随 机 练 习</button>
+      </div>
+
+      <aside class="home-side">
+        <div class="section-title"><h2>专项</h2><em>只看不练也行，点开有解析</em></div>
+        <div class="picker" style="padding:0">
+          <div class="rowline" id="goWrong" style="padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;cursor:pointer">
+            <span class="tag no">错</span><span style="flex:1;font-size:14px">错题本（答错自动收录，答对可移除）</span><span id="wrongCnt" style="font-size:12px;color:var(--ink3)">0</span><span style="color:#b7ac99">›</span>
+          </div>
+          <div class="rowline" id="goFav" style="padding:15px 16px;display:flex;align-items:center;gap:8px;cursor:pointer">
+            <span class="tag" style="background:#fdf6e6;color:#b58212">★</span><span style="flex:1;font-size:14px">收藏夹</span><span id="favCnt" style="font-size:12px;color:var(--ink3)">0</span><span style="color:#b7ac99">›</span>
+          </div>
+        </div>
+        <div class="tipcard">
+          <b>怎么用</b>
+          <p>范围可叠加年份；每次从题库随机抽，不按课次顺序。</p>
+          <p>答错自动进错题本，答对可移出；右上角随时能看。</p>
+          <p>带图真题已转成文字材料，解析末尾标注出处。</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      真题来源：浙江省教育考试院选考卷、山东省学业水平等级考试卷（2024—2026）<br>
+      教材题依据统编版五册 720 页正文与辅栏整理 · 带图真题已用文字转述图表信息<br>
+      记录仅存本机浏览器，换设备不同步
+    </footer>
+  </section>
+
+  <!-- 答题 -->
+  <section id="quiz" class="hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" id="btnQuit" title="退出">‹</button>
+      <span class="cnt" id="qCount">1 / 20</span>
+      <span class="timer" id="qTimer">00:00</span>
+    </div>
+    <div class="pbar"><i id="qBar" style="width:0%"></i></div>
+    <div class="quiz-main">
+      <div class="card">
+        <div class="qsrc" id="qSrc"></div>
+        <div class="stem" id="qStem"></div>
+        <div class="fb" id="qFb"></div>
+      </div>
+      <div class="opts" id="qOpts"></div>
+    </div>
+    <div class="quiz-progress" id="qProg"></div>
+    <div class="qnav">
+      <button class="btn" id="btnPrev">上一题</button>
+      <button class="fav" id="btnFavQ" title="收藏本题">☆</button>
+      <button class="btn primary" id="btnNext">下一题</button>
+    </div>
+    <footer class="foot">快捷键：A B C D 作答，Enter / 空格 下一题</footer>
+  </section>
+
+  <!-- 结果 -->
+  <section id="result" class="hidden">
+    <div class="result-hero">
+      <div class="ring" id="rRing"><b id="rScore">0</b><span>正确率</span></div>
+      <h2 id="rTitle">练习完成</h2>
+      <p id="rSub"></p>
+    </div>
+    <div class="kv">
+      <div><b id="rRight">0</b><span>答对</span></div>
+      <div><b id="rWrong">0</b><span>答错</span></div>
+      <div><b id="rTime">0:00</b><span>用时</span></div>
+    </div>
+    <div class="section-title"><h2>本轮错题</h2><em>点开看解析与出处</em></div>
+    <div id="rList"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="btnRetryWrong">只练本轮错题</button>
+      <button class="btn" id="btnAgain">再抽一组</button>
+      <button class="btn ghost" id="btnHome2">返回首页</button>
+    </div>
+  </section>
+
+  <!-- 错题本 / 收藏 -->
+  <section id="listView" class="hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" id="btnBack3">‹</button>
+      <span class="cnt" id="listTitle">错题本</span>
+      <span class="timer" id="listCount"></span>
+    </div>
+    <div id="listBody"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="btnListPractice">全部重练</button>
+      <button class="btn" id="btnListClear">清空</button>
+    </div>
+  </section>
+</main>
+
+<div class="mask hidden" id="maskSet">
+  <div class="sheet">
+    <h3>设置</h3>
+    <p>设置只影响下一组练习。</p>
+    <div class="row"><span>出题顺序</span><span id="setOrder">随机 ›</span></div>
+    <div class="row"><span>答错后</span><span>立刻显示答案与解析</span></div>
+    <div class="row"><span>数据</span><button class="btn small" id="btnReset">清除全部记录</button></div>
+    <div class="row"><button class="btn primary" id="btnSetClose" style="width:100%">完成</button></div>
+  </div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const DATA = {"questions":[{"no":1,"q":"古人云：“五帝官天下，三王家天下，家以传子，官以传贤。”文中的“家天下”反映的是","o":["禅让制","世袭制","内外服制","郡县制"],"a":1,"k":"王位世袭制","e":"“家天下”指王位在一家一姓中传承，禹之子启继位，世袭制取代禅让制。禅让是“传贤”，内外服是商朝地方制度，郡县制是中央集权地方行政制度。","id":"zj2024-1","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":2,"q":"内有帐篷形象（遗物或壁画）的墓葬，东汉时分布于内蒙古、辽宁、山西及甘肃等地；魏晋南北朝数量增多、范围扩大，集中于北方及西北，中原也有少数；隋唐主要分布在关中。据此可知","o":["游牧文化与农耕文化逐步交融","经济重心逐渐南移","北方的主要民居类型发生变化","边疆和内地一体化"],"a":0,"k":"民族交融","e":"帐篷是游牧生活的标志，其墓葬自边疆逐渐进入中原、关中，反映游牧民族内迁并与农耕文明交往交融，故选A。经济重心南移与材料指向（北方、关中）不符。","id":"zj2024-2","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":3,"m":"（图）汉代刺史巡视对象为“二千石”（地方主官），隋代司隶巡视“品官”，唐代御史与诸使巡视“官人”，并由流内品官扩大到内外官吏。","q":"据上图可知，汉唐时期","o":["纳入巡视对象的官员群体不断扩大","监察机构的职责限于巡视地方官吏","地方行政权力呈现不断强化的趋势","决策、执行、监察的权力系统已确立"],"a":0,"k":"古代监察制度","e":"从“二千石”到“品官”再到“内外官吏”，监察巡视对象范围不断扩大，故选A。材料只讲监察对象，不能推出B、C、D。","id":"zj2024-3","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":4,"q":"明嘉靖中，陕西蒲城要求乡间儿童望日在社庙集合听圣谕宣讲；雍正十年以后，清朝在湖南永绥、粤东等少数民族聚居区开设义学，宣讲《圣谕广训》，使苗、黎儿童渐知礼义，再课以经书。这可以反映出明清时期","o":["儒学开始渗透基层","儿童的教化受到重视","边疆局势日趋稳固","乡约与法律逐渐合流"],"a":1,"k":"基层教化","e":"两则材料都以儿童为宣讲、义学对象，说明明清重视对儿童的礼义教化，故选B。儒学渗透基层在宋代已开始，非“开始”；材料未涉及法律合流。","id":"zj2024-4","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":5,"q":"1875年《申报》评论某经济实体：“贸易可以设立公司者，其需本总在数百万与数十万也……每股份出银多则千两，少则百两，必须数百十人以共集成。”次年又评论“其生意之兴隆几将与西船并驾齐驱”。该经济实体是","o":["上海平准股票公司","先施百货公司","轮船招商局","福州船政局"],"a":2,"k":"洋务民用企业","e":"轮船招商局是洋务派创办的股份制民用企业，与“西船”竞争，符合“与西船并驾齐驱”。福州船政局是官办军事工业，不招股；先施百货公司出现于20世纪初。","id":"zj2024-5","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":6,"q":"在中国共产党发起的一次重大战役中，农民表示“反蒋、保田、保饭碗”“要人出人，要钱出钱，要粮出粮”，战士歌唱“翻了身，上前线……浩浩荡荡出山东，鲁苏豫皖都走遍”。此战役发生在","o":["北伐战争时期","红军长征时期","全面抗战时期","解放战争时期"],"a":3,"k":"解放战争","e":"“反蒋”“保田”“保饭碗”反映解放区土地改革激发农民支援前线，作战区域在山东、苏豫皖，符合解放战争战略进攻阶段，故选D。","id":"zj2024-6","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":8,"q":"新中国成立初期，内务部公布烈属军属优待条例、评选拥军优属模范等政策法规；各地博物馆积极征集革命文物，如充实李大钊烈士纪念室、征集董存瑞烈士遗物并展陈。这些举措","o":["①②③","①②④","①③④","②③④"],"m":"①弘扬了英勇奋斗的革命传统　②涵育了人民群众的家国情怀　③发挥了博物馆的国民教育职能　④体现了社会主义革命的鲜明特点","a":0,"k":"新中国文化建设","e":"优抚烈属、征集展陈革命文物，弘扬革命传统、涵育家国情怀，也发挥博物馆教育职能，①②③正确。此时尚处新民主主义向社会主义过渡，④“社会主义革命”表述不当。","id":"zj2024-8","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":9,"q":"2024年5月某外国媒体刊文：“历史上，世界主要大国以武力行事已是惯例，然而中国却颠覆了这些国家行为方式的许多细节……从20世纪50年代起，中国就恪守着一套处理国际关系的原则……如何与邻国保持和睦关系。”该文旨在赞扬中国倡导的","o":["“一边倒”方针","和平共处五项原则","“求同存异”方针","“真实亲诚”理念"],"a":1,"k":"和平共处五项原则","e":"20世纪50年代中国提出和平共处五项原则，成为处理国与国关系的基本准则，核心是相互尊重主权和领土完整、互不侵犯、互不干涉内政、平等互利、和平共处，故选B。","id":"zj2024-9","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":10,"q":"我国农民家庭人均纯收入由1978年的133.6元增长到1985年的397.6元，城乡收入差距在20世纪80年代初期显著下降。与上述变化直接相关的是","o":["人民公社化运动的开展","城市经济体制改革的推行","家庭联产承包责任制的实施","社会主义市场经济体制的建立"],"a":2,"k":"农村改革","e":"1978年后农村推行家庭联产承包责任制，农民生产积极性提高，收入快速增长，故选C。城市经济体制改革1984年才全面展开；社会主义市场经济体制目标1992年提出。","id":"zj2024-10","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":11,"q":"某一印第安文明道路系统发达，“两条大道贯穿全国，以库斯科为中心，北达基多，南到智利中部，全长一万六千公里，沿途设驿站，有‘飞毛’信使接力传送”。该文明是","o":["阿兹特克文明","玛雅文明","印度文明","印加文明"],"a":3,"k":"古代美洲文明","e":"以库斯科为中心、纵贯安第斯山区、修筑驿道并用结绳记事，是印加文明的特征，故选D。","id":"zj2024-11","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":12,"q":"19世纪50年代，伦敦成为世界上第一个超级大都会，人口超过250万，城市道路每天被超过25万通勤族和马车堵塞。针对这一状况，1854年8月英国通过了一项新法案。该法案的主要内容是","o":["建立高效文官制度","严格限制工厂规模","开启地下铁路建设","大力发展汽车工业"],"a":2,"k":"城市化与交通","e":"城市交通拥堵催生轨道交通，1863年伦敦地铁通车，正是这一法案推动的结果，故选C。汽车工业兴起于19世纪末。","id":"zj2024-12","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":13,"q":"有史书写道：“从南北战争开始起，最直接的问题乃是联邦能否获胜，然而更根本的问题却是：即使取胜，这一胜利能不能使美国国家重新振作起来……强迫的过程能否产生自觉自愿的忠诚精神？而这种精神却是联邦的实质所在。”文中“更根本的问题”是指","o":["维护国家的统一","捍卫资本主义私有制","废除黑人奴隶制","解决农民的土地问题"],"a":0,"k":"美国内战","e":"材料强调“联邦的实质”“自觉自愿的忠诚精神”，指向如何在战争后维护国家统一与联邦认同，故选A。","id":"zj2024-13","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":14,"q":"1923年张闻天译文提及：“（苏维埃共和国）不会做纯粹的社会主义，因为这种日子尚未到来；也不会做纯粹的资本主义，因为这种日子已在衰败了。他是过去与未来的唯一的结合——资本主义与社会主义元素混合的同时存在。”文中的“混合”指向的是","o":["战时共产主义政策","新经济政策","“社会主义工业化”","“新经济体制”"],"a":1,"k":"新经济政策","e":"新经济政策在一定范围内恢复资本主义、利用市场和商品货币关系，同时坚持社会主义方向，是“混合”的过渡形态，故选B。","id":"zj2024-14","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":15,"q":"近年来，中外文化遗产双边合作成果丰硕，如参与柬埔寨吴哥古迹、乌兹别克斯坦希瓦古城和尼泊尔、缅甸震后古迹保护修复，与洪都拉斯、肯尼亚联合考古，并推进亚洲文化遗产保护行动倡议。这些举措","o":["①②③","①②④","①③④","②③④"],"m":"①表明改革文化遗产全球治理机制成为共识　②体现了我国守护人类共同财富的责任与担当　③有利于传承民族文化和维护世界文化多样性　④为人类命运共同体建设注入更多人文内涵","a":3,"k":"文化遗产保护","e":"中国参与他国文化遗产保护，体现大国责任、维护文化多样性、丰富人类命运共同体内涵，②③④正确。①“成为共识”夸大，且中国行动不等于改革全球治理机制。","id":"zj2024-15","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":16,"m":"（图）考古学家提出，不同文化的“撞击”是文明起源的形式之一；图中“Y”形北方—中原文化连接带，是距今六千年到四五千年间“升起最早也是最光亮的地带”。","q":"这一时期最有可能在这条文化带发生“撞击”的是","o":["仰韶文化、二里头文化","仰韶文化、红山文化","二里头文化、龙山文化","河姆渡文化、大汶口文化"],"a":1,"k":"中华文明起源","e":"距今六千年到四五千年间，北方—中原一带主要有仰韶文化（中原）与红山文化（辽河流域），二者在辽西、冀北一带交汇碰撞，故选B。二里头属夏文化，时间偏晚；河姆渡在长江下游。","id":"zj2024-16","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":17,"q":"南宋陈亮“俱以读书经济为事，嗤空疏随人牙后谈性命者”，世人“以为此近于功利，目之为浙学”；叶适主张“四民交致其用，而后治化兴，抑末厚本，非正论也”；王守仁认为“四民异业而同道”，黄宗羲提出“工商皆本”。这些学者的理念","o":["挑战了封建的纲常伦理","反映士农阶层地位逐步下降","促使重农抑商政策转变","体现了经世致用的务实精神"],"a":3,"k":"明清进步思想","e":"从陈亮、叶适到王阳明、黄宗羲，都反对空谈心性、肯定工商的实际作用，强调学问有益于国计民生，体现经世致用的务实精神，故选D。他们并未否定纲常伦理，也未改变重农抑商政策。","id":"zj2024-17","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":18,"q":"1902年12月《北洋官报》第1期“译报第一”栏目编者按写道：“五洋六洲广漫漫，我国其中如弹丸。苍鹰疾视长蛇蟠，日砺牙角刷羽翰……吁嗟！我民可以观。”据此可知，该报刊载外国新闻的目的是","o":["了解世界，挽救危机","开启民智，实业救国","分析形势，倡导革命","传播新知，宣扬民主"],"a":0,"k":"近代报刊","e":"编者按以“五洋六洲”“苍鹰疾视”警醒国人认识列强环伺的危局，“我民可以观”意在让民众了解世界形势以挽救民族危机，故选A。官报不会倡导革命。","id":"zj2024-18","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":19,"q":"12世纪下半叶英国建立巡回审判制度后，“巡回法庭把越来越多的重要案件从郡长手中抽走……侵入到贵族领地内，甚至侵入独立于郡法庭或百户区法庭之外的特许领地和庄园，审查它们的决定，干预它们的判决”。这些做法意在","o":["确立法律至上原则","扩大王室领地","瓦解封建庄园制度","强化国王权力"],"a":3,"k":"中古西欧王权","e":"巡回法庭代表国王深入地方、侵夺郡长与领主的司法权，实质是扩大王权对国家司法领域的控制，故选D。","id":"zj2024-19","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":20,"q":"在马可·波罗之前，欧洲人只知道丝绸来自神秘东方。马可·波罗通过分享亲身经历，把来源地具象化，《马可·波罗游记》成为中世纪欧洲最重要的畅销书之一，此后许多探险家、航海家和商人决定追随其脚步前往东方，哥伦布发现新大陆也在某种程度上受其影响。上述材料旨在说明","o":["欧洲人长期对东方尤其是中国兴趣浓厚","马可·波罗指引西方人前往新大陆","马可·波罗激发欧洲人的中国情结","《马可·波罗游记》是中世纪欧洲畅销书"],"a":2,"k":"文明交流","e":"材料强调马可·波罗把东方具象化，激发欧洲人对中国及东方的向往，推动新航路开辟，故选C。A过于笼统，B、D只是材料局部。","id":"zj2024-20","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":21,"m":"（表）2000—2019年全球主要经济体GDP（万亿美元）：中国1.21→14.34，印度0.47→2.87，巴西0.66→1.84，法国1.36→2.72，德国1.94→3.86，日本4.89→5.08，英国1.66→2.83，美国10.25→21.43。\n①中国在所列经济体中经济增速最快　②区域经济集团化特征显著　③所列金砖国家的经济增量均超过德国　④世界经济格局由一超独大向多极化发展","q":"据表可知，这一时期","o":["①②","①④","①③④","②③④"],"a":1,"k":"经济全球化与多极化","e":"中国GDP从1.21增至14.34万亿美元，增速居首，①正确；新兴经济体整体上升、美国占比相对下降，世界格局向多极化发展，④正确。表格无区域集团信息，②错；巴西增量1.18万亿小于德国1.92万亿，③错。","id":"zj2024-21","src":"浙江","year":2024,"paper":"2024年6月浙江选考"},{"no":1,"q":"富于创造力的浙江文化，其基因密码很早就出现在它的历史源头。早在新石器时代，浙江先民就以不同凡响的作为，留下了中华文明之源的浙江印记，其中实证中华五千年文明史的是","o":["红山文化","龙山文化","良渚文化","大汶口文化"],"a":2,"k":"良渚文化","e":"良渚古城遗址位于浙江余杭，距今约5300—4300年，有宫殿区、内城、外城和大型水利工程，2019年列入世界遗产名录，是实证中华五千多年文明史的圣地。","id":"zj2025-1","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":2,"q":"1866年10月，恭亲王奕䜣奏陈：“现在直隶既欲练兵，自应在就近地方添设总局，仿外洋军火机器成式，实力讲求，以期多方利用……拟即在天津设立总局。”该奏折提出的背景是","o":["洋务新政推行","戊戌变法开始","中法战争爆发","义和团运动兴起"],"a":0,"k":"洋务运动","e":"1866年处于洋务运动前期，奕䜣主张仿造外洋军火机器、在天津设局，正是“自强”新政的体现。戊戌变法在1898年，中法战争在1883—1885年，义和团运动在19世纪末。","id":"zj2025-2","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":3,"q":"某外国驻华公使在报告中国对山东问题的反应时称，“一场民众愤怒的风暴席卷了中国”，学生在抗议中发挥主导作用，进行了“非常有效的宣传”。学生在这次运动中提出的口号有","o":["“打倒列强，除军阀”","“取消二十一条”","“停止内战，一致抗日”","“驱除鞑虏，恢复中华”"],"a":1,"k":"五四运动","e":"巴黎和会拒绝中国关于山东问题的正当要求，引发五四运动，“取消二十一条”“还我青岛”是五四口号。A属国民革命，C属抗日救亡，D属辛亥革命。","id":"zj2025-3","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":4,"m":"（诗）妈妈，我还不能回家，虽然我是这样的想您……打败日寇就回家，打败蒋贼后一定回家；妈妈，我还不能回家，强盗又杀上门来了，为了可爱的祖国及朋友，我要在门外消灭它。","q":"该诗歌创作于","o":["土地革命时期","抗日战争时期","解放战争时期","抗美援朝战争时期"],"a":3,"k":"抗美援朝","e":"诗中先提“打败日寇”“打败蒋贼”，说明作者经历过抗日战争和解放战争；此时“强盗又杀上门来”，要“在门外消灭它”，指美国侵略朝鲜威胁中国边境，志愿军出国作战，故选D。","id":"zj2025-4","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":5,"q":"恩格斯指出：“在最古老的自然形成的公社中，最多只谈得上公社成员之间的平等权利，妇女、奴隶和外地人自然不在此列……只有奴隶制才使农业和工业之间的更大规模的分工成为可能，从而使古代世界的繁荣，使希腊文化成为可能。没有奴隶制就没有希腊国家……就没有罗马帝国。”所论揭示了","o":["古希腊、罗马社会建立在奴隶制基础之上","古希腊、罗马的灿烂文化是欧洲文化的源头","妇女、奴隶和外地人的社会地位相对平等","古希腊、罗马政体具有浓厚的贵族寡头特征"],"a":0,"k":"古代希腊罗马","e":"恩格斯强调奴隶劳动支撑了希腊罗马的分工、繁荣与文化，揭示其文明建立在奴隶制基础之上，故选A。材料未讨论欧洲文化源头、政体特征。","id":"zj2025-5","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":6,"q":"1930年美国国会通过新关税法案，大幅提高关税，引发贸易战，加剧世界经济大萧条。二战结束以来，国际社会相继建立国际货币基金组织、关贸总协定、二十国集团等机构机制，通过加强国际协调合作、降低关税、建立多边贸易体制促进世界贸易发展。材料说明","o":["多边主义和开放包容是维护世界经济秩序的正道","逆全球化是世界贫富差距不断扩大的必然产物","贸易战是引发世界经济大萧条的根本原因","设置关税壁垒彻底改变世界经济格局"],"a":0,"k":"经济全球化","e":"材料以1930年关税战加剧大萧条为反例，说明战后多边协调、降低关税推动了贸易发展，故选A。贸易战是加剧而非“根本原因”，B、D表述绝对或无关。","id":"zj2025-6","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":7,"m":"（图）图一西周分封示意图；图二战国形势图；图三秦朝形势图；图四清朝疆域图（1820年）。","q":"图一至图四信息反映的是","o":["早期国家由分裂逐步走向统一的必然趋势","从分封天下到郡县天下的大一统发展进程","天下大势合久必分、分久必合的客观规律","统一多民族中央集权封建国家的建立巩固"],"a":1,"k":"统一多民族国家","e":"四幅图呈现西周分封、战国争雄、秦朝郡县一统、清朝疆域奠定，主线是地方治理由分封走向郡县、国家由分裂走向并巩固大一统，故选B。A“早期国家”只覆盖西周，D不能涵盖西周。","id":"zj2025-7","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":8,"q":"汉哀帝时“限人占田，不得过三十顷”；北魏均田制规定“不足者得买所不足……亦不得买过所足”；《唐律疏议》规定“诸占田过限者，一亩笞十”；《大清律例》规定“凡有司官吏不得于见任处所置买田宅，违者笞五十”。这些政策法规意在","o":["整饬官商勾结","防止赋役不均","倡导重农抑商","抑制土地兼并"],"a":3,"k":"土地制度","e":"限田、均田、占田过限受罚、禁止官员任所置产，都是为防止土地过度集中、抑制土地兼并，故选D。","id":"zj2025-8","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":9,"q":"近代一位外国人记录他在中国看到的一次革命：“这个革命可能是中国历史上最平和的革命了，虽然也有过几次战斗，但是并没有血流成河。”在革命者的征兵站，“红底上有十二个锯齿的黑太阳的革命者旗帜代替了清王朝的黄龙旗”。这次革命是","o":["二次革命","辛亥革命","太平天国运动","国民革命"],"a":1,"k":"辛亥革命","e":"“十二个锯齿的黑太阳”即十八星旗，是武昌起义后革命军的旗帜，以“驱除鞑虏、恢复中华”为目标，推翻清王朝，故选B。","id":"zj2025-9","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":10,"q":"截至1921年，中国民族资本机器面粉厂实存137家，日生产能力312883包，与1913年的57家、75815包相比，8年中厂数增加1.4倍，日生产能力增加3.1倍。与这一现象直接相关的国际因素是","o":["威斯特伐利亚体系形成","资本主义世界殖民体系建立","欧洲列强忙于一战无暇东顾","主要资本主义国家出现“滞胀”现象"],"a":2,"k":"民族工业短暂春天","e":"1914—1918年一战期间，欧洲列强暂时放松对华经济侵略，中国民族工业出现“短暂的春天”，故选C。","id":"zj2025-10","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":11,"q":"中国记者朱启平在《大公报》以《落日》为题发文，记录他在东京湾某战舰甲板上，距签降桌“仅三丈”处，目睹中国和其他反法西斯盟国接受日本投降签字仪式的全过程。这一幕发生在","o":["1945年7月","1945年8月","1945年9月","1945年10月"],"a":2,"k":"抗日战争胜利","e":"1945年9月2日，日本在东京湾密苏里号战舰上签署投降书，9月9日中国战区受降仪式在南京举行，故选C。","id":"zj2025-11","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":12,"q":"浙江安吉某村党员积极为打赢脱贫攻坚战出力。自2018年起，该村向湘川黔三省五县数千贫困户捐赠白茶苗，通过指导种植和茶叶包销，带动受捐地区贫困人口增收脱贫。“一片叶子再富一方百姓”体现的美好愿景是","o":["公平正义","合作共赢","共商共建共享","共同富裕"],"a":3,"k":"脱贫攻坚","e":"先富带后富、帮助贫困地区群众增收脱贫，体现的是共同富裕的根本目标，故选D。","id":"zj2025-12","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":13,"q":"印度东海岸发现古罗马货栈、港口遗存，印度早期诗集提到罗马人和“凉爽的香葡萄酒”。罗马人用金币和葡萄酒交换当地货物，而他们想要的热带香料并非当地都能满足，于是印度人前往东南亚寻找新货源，推动了对东南亚的移民和文化传播。这反映出","o":["罗马帝国版图在南亚的扩展","经济贸易往来促进文明交流","地理大发现推动贸易中心转移","香料之路开辟标志世界市场形成"],"a":1,"k":"古代文明交流","e":"罗马与印度之间的贸易带动印度人南下东南亚，进而推动移民和文化传播，说明经贸往来促进文明交流，故选B。罗马版图未扩展到南亚。","id":"zj2025-13","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":14,"m":"（表）1750—1913年国民生产总值：发达国家总量35→430（10亿美元），人均182→662美元；第三世界总量112→217，人均188→192美元。","q":"对此表信息解读正确的是","o":["第三世界国家与发达国家的国民生产总值呈匀速增长","发达国家与第三世界国家人均国民生产总值逆向增减","百余年间世界经济的急剧发展变化标志着两极格局的形成","殖民掠夺和工业革命是发达国家经济快速增长的重要原因"],"a":3,"k":"工业革命与殖民扩张","e":"1750—1913年发达国家总量与人均快速增长，第三世界长期停滞，差距拉大，根源在于殖民掠夺和工业革命，故选D。A“匀速”错，B“逆向增减”不准确，C两极格局形成于二战后。","id":"zj2025-14","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":15,"q":"有学者指出：“虽然拿破仑败亡之后，全欧洲曾经过了一度强烈的反动，但法国革命的精神，却已深深地伏根于各国人民的心中，外面的压力，已是不能阻止它在暗地里的发芽展叶了。”下列选项中，法国革命精神的“发芽展叶”不包括","o":["英国“光荣革命”","俄国十二月党人起义","波兰民族解放斗争","普鲁士废除农奴制改革"],"a":0,"k":"法国大革命的影响","e":"英国“光荣革命”发生于1688年，早于法国大革命，不可能受其影响；十二月党人起义、波兰民族解放斗争、普鲁士改革都发生在拿破仑战争之后，深受法国革命精神影响。","id":"zj2025-15","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":16,"m":"（表）19世纪中后期英国社会对煤烟的看法：制造商称煤烟“对人的健康不产生任何有害影响”；《柳叶刀》称死亡由浓雾中的化学物质引起；伦敦市长称大工厂烟囱竖起后疟疾不再侵扰居民；流行刊物称空气“已不再适合呼吸”。","q":"材料反映了","o":["环境污染问题严峻已成共识","城市化必然会带来公共卫生危机","社会医疗水平随工业化提升","工业化城市化过程中存在的问题"],"a":3,"k":"工业革命的影响","e":"对煤烟是否有害众说纷纭，反映工业化和城市化进程中环境污染与认识分歧并存，故选D。A“已成共识”与材料矛盾。","id":"zj2025-16","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":17,"m":"（漫画）创作于1958年：美国总统艾森豪威尔面露怒色指向窗外，斥责下属“谁让‘春天’入境的？”此前他断言将在春季解决经济问题，如今桌上堆满“利润下降”“失业增加”的报告。","q":"漫画反映了","o":["布雷顿森林体系瓦解","卡德纳斯改革的春风吹到美国","艾森豪威尔的经济政策未能奏效","古巴革命推翻美国扶植的傀儡政权"],"a":2,"k":"战后资本主义国家经济调整","e":"漫画以“春天”入境调侃艾森豪威尔承诺落空，桌上“利润下降”“失业增加”的报告说明其经济政策未能解决滞胀性问题，故选C。","id":"zj2025-17","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":18,"q":"美洲发现古代东方的石锚，有学者据此认为古代东方人到过美洲，也有学者认为石锚可通过多种方式到达美洲；16世纪米兰、伦巴第技术进步巨大却未发生工业革命，有学者认为资料不足也可推论，有学者认为“推论是危险的事”。由此可见","o":["史学研究只能依据文献材料综合分析，避免使用推测的方法","历史研究应当论点先行，勇于突破史料的束缚，大胆进行假设","探究不同事实之间的实际关联，方能建构有意义的历史解释","史料缺失的情况下，运用逻辑推理方法更便于确证事实真相"],"a":2,"k":"史学方法","e":"两个案例都说明，孤立材料不足以定论，须辨析材料与结论之间的实际关联、多重证据互证，才能形成有意义的历史解释，故选C。A“只能依据文献”错，B“论点先行”违背史论结合，D“更便于确证”不成立。","id":"zj2025-18","src":"浙江","year":2025,"paper":"2025年6月浙江选考"},{"no":1,"q":"孔子“至于是邦也，必闻其政”；孟子宣称“（齐）王如用予，则岂徒齐民安，天下之民举安”；墨子“摩顶放踵利天下，为之”。由此可知，他们都","o":["崇尚天人合一","追求家国情怀","强调自强不息","主张和而不同"],"a":1,"k":"百家争鸣","e":"三人都不辞辛劳地关心天下治理与百姓安定，体现心怀天下、济世安民的家国情怀，故选B。天人合一属道家，自强不息、和而不同与材料不符。","id":"zj2026-1","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":2,"q":"董仲舒著《春秋决事比》，以《春秋》内容为审判依据。“决事比”又称“比”，《汉书·刑法志》提到“死罪决事比万三千四百七十二事”。据此可知，“比”相当于","o":["律","令","谕","例"],"a":3,"k":"汉代法律","e":"律是稳定成文法典，令是皇帝诏令，谕是帝王告示；比是律无正条时援引典型案例断案，相当于后世的判例、条例，故选D。","id":"zj2026-2","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":3,"q":"某地理著作从世界地理的总体定位中描述中国的位置，作者有意少用“夷”等字眼，多用“西洋”等词，如言及欧罗巴，“凡中国之所谓‘大西洋’者，皆此土之人也”。该著作是","o":["《泰西水法》","《瀛寰志略》","《海国图志》","《资政新篇》"],"a":1,"k":"开眼看世界","e":"徐继畬《瀛寰志略》以“西洋”称呼欧美各国，较少使用带华夷尊卑色彩的“夷”，从全球视角定位中国，故选B。《海国图志》仍大量用“夷”。","id":"zj2026-3","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":4,"q":"17世纪中期的巴黎，人们通常可以通过服饰判断职业或等级。到18世纪后期，服装不再是可靠线索：铁匠的助手可能穿黑色丝绸西装，上层阶级穿得像最底层的人；1700—1789年各阶层服装数量增加约三倍，丝绸、印花棉布服装增多。上述变化主要源于","o":["社会阶层的流动","时尚观念的转变","资本主义的发展","海外殖民的扩张"],"a":2,"k":"工业革命前夜","e":"工场手工业发展、商品经济繁荣使纺织品产量大增、价格下降，等级服饰制度松动，根本原因是资本主义的发展，故选C。","id":"zj2026-4","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":5,"q":"1912年美国总统塔夫脱在国情咨文中称“为增加贸易额，政府给予每一个合法的、盈利的美国海外企业一切可能的支持”，批评“外交除了经济利益毫无用处”，主张“金元代替子弹”，对弱小国家资本输出、对欧洲列强势力范围渗透。由此可见，美国意在","o":["维护金本位制","巩固殖民秩序","摆脱“门罗主义”","谋求经济霸权"],"a":3,"k":"列强瓜分世界","e":"“金元外交”以资本输出扩张经济势力、渗透列强势力范围，实质是凭借经济实力谋求世界霸权，故选D。","id":"zj2026-5","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":6,"q":"《梁书》载：朱异“起微贱，以经术逢时，致于贵显”，“居权要三十余年，善窥人主意曲”，曾入兼中书通事舍人。据此可知，南朝时期","o":["皇权有所恢复","中朝尚书权力上升","士族势力衰微","取士以学问为标准"],"a":0,"k":"南朝政治","e":"皇帝拔擢出身低微的寒人充任中书通事舍人等机要之职，便于控制朝政，反映皇权有所恢复和加强，故选A。材料未涉及尚书省、选官制度。","id":"zj2026-6","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":7,"q":"绍兴四年（1134），岳飞收复郢州等地后，朝廷置襄阳府路归其管辖，并授予岳飞“清远军节度使”。据《宋史·地理志》，清远军在融州（今广西境内）。宋廷这一任命旨在","o":["改变崇文抑武方针","加强对西南的管理","加授虚衔笼络武将","定期更换军队驻地"],"a":2,"k":"宋代崇文抑武","e":"清远军在广西而岳飞驻湖北，属“遥领”虚衔，宋廷以荣誉官衔笼络战功卓著的武将，同时不使其实际扩大地盘，故选C。","id":"zj2026-7","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":8,"m":"（表）清代上海县法华乡救济实例：1748年知县借籽种银、劝士民捐资平粜，里人李阳等十二人参与；1833年知县劝捐施赈、开常平仓发谷，众绅董参与；1849年知县劝捐发赈，乡富陆氏、金氏等参与；1902年利用谷息购米平粜，闵行局董、法华乡局董主持。","q":"该表主要反映出","o":["救济事业中的民间力量渐趋凸显","常平仓的核心功能在于预防荒年","宗族取代政府成为社会救济主体","社会救济主要依靠乡里主持实施"],"a":0,"k":"基层治理与社会救济","e":"从知县主导、士民襄助，到乡富、局董出资主持，民间力量在救济中的作用逐渐突出，故选A。政府始终在场，C“取代”错。","id":"zj2026-8","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":9,"q":"近代某政治家认为“中国人才衰弱之由，皆缘中西两学不能会通之故”，“有海军而不知驾驶，有使馆而未储使才……有制造局船厂而器无新制”，主张“泯中西之界限，化新旧之门户，庶体用并举，人多通才”。他最有可能是","o":["林则徐","张之洞","康有为","陈独秀"],"a":2,"k":"维新思想","e":"材料批评洋务只学器物、主张中西会通、体用并举，突破“中体西用”，符合维新派康有为的主张，故选C。张之洞正是“中体西用”代表。","id":"zj2026-9","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":10,"q":"北伐时期，漫画被广泛运用于宣传，其娱乐怡情的一面被政治教化的一面遮蔽。时人称北伐军“攻打湖北，一半靠兵力，一半靠宣传”。北洋军阀也用漫画宣传，但收效甚微。上述材料反映出","o":["漫画宣传是战争的延续","宣传方式左右战争胜负","战争重塑了漫画的功能","革命宣传更具有感召力"],"a":3,"k":"国民革命","e":"同样使用漫画宣传，北伐军效果显著而北洋军阀收效甚微，说明革命宣传因顺应民心而更具感召力，故选D。A、B、C均与材料主旨不符。","id":"zj2026-10","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":11,"q":"1945年8月毛泽东赴重庆谈判。某民营报社评：“抗战已告胜利，盟友业已结成，我们再能做到和平、民主与团结，这岂不是国家喜上加喜的大喜事！……蒋、毛两先生重新握手……关系目前与今后的国运极其远大。”上述社评旨在强调","o":["重庆谈判是战后局势的客观要求","和平建国是国共谈判的最佳选择","政治协商是联合政府的重要基础","和平民主是民主党派的政治主张"],"a":1,"k":"重庆谈判","e":"社评把国共握手与“和平、民主与团结”相连，表达对和平建国的期盼，认为这是国家的最佳选择，故选B。","id":"zj2026-11","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":12,"m":"（照片）1951年浙江杭州西湖供销合作社，茶农用卖茶所得在合作社买东西；1951年陕西咸阳泾阳云阳区第四乡棉农去供销合作社卖棉花。","q":"两幅照片反映的主题是","o":["打击囤积居奇，维护市场秩序","协调产销关系，促进物资交流","加强经济管理，抑制物价上涨","恢复农业生产，支援抗美援朝"],"a":1,"k":"新中国经济恢复","e":"农民把农产品卖给供销社、再从供销社购回生产生活用品，供销社成为连接生产与消费、城乡物资交流的桥梁，故选B。","id":"zj2026-12","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":13,"q":"2003年浙江启动“千村示范、万村整治”工程。至2007年1万余个建制村得到整治，1181个村成为“全面小康建设示范村”。2013年经验向全国推广。2018年该工程获联合国“地球卫士奖”。材料说明该工程","o":["为全国农村精准扶贫探索了新模式","标志着我国生态文明建设进入新阶段","为“五位一体”总体布局奠定了基础","丰富了全球乡村治理和环境保护经验"],"a":3,"k":"新时代成就","e":"“千万工程”从浙江走向全国并获联合国环境奖项，为全球乡村治理和环境保护提供了中国经验，故选D。A“精准扶贫”针对贫困户，B、C夸大。","id":"zj2026-13","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":14,"m":"（表）19世纪上半叶英国：1813年取消东印度公司对印度的贸易垄断权；1843年完全废除机械出口禁令；1841—1846年先后取消600多种关税。","q":"这些政策措施的主要目的是","o":["推动工业发展，强化经济优势","加强技术输出，抢占投资场所","调整殖民政策，扩大亚洲市场","削减关税壁垒，降低生产成本"],"a":0,"k":"工业革命与自由贸易","e":"取消贸易垄断、废除机器出口禁令、降低关税，都是为英国工业品打开市场、获取原料，以强化“世界工厂”的竞争优势，故选A。B、C、D只涉及其中一项。","id":"zj2026-14","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":15,"m":"（漫画）19世纪90年代初美国杂志刊登《德国的军国主义》：德国皇帝身披铠甲、怀抱标有“ARMY”的巨剑，俄国（熊）与法国（公鸡）在两侧墙头向其招手。","q":"该漫画揭示了","o":["德国寻求对外扩张的动机","德法俄发展不平衡的根源","美国干预欧洲事务的意图","法俄两国走向结盟的原因"],"a":3,"k":"一战前的国际关系","e":"漫画中德国军国主义扩张的威胁促使俄法两国相互靠拢，揭示法俄结盟的原因，故选D。","id":"zj2026-15","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":16,"q":"1947年8月，英国、澳大利亚、新西兰等国在堪培拉召开英联邦会议讨论对日处置，一致认为“绝不容许日本重蹈第一次世界大战后德国的覆辙”，英国首相高度评价这是“英联邦内部实际合作的良好示范”。据此可知，二战后初期","o":["英联邦国家实施一致的对外政策","英国意图以英联邦维系其大国地位","英联邦依据《开罗宣言》处置日本","英国将战略重心逐步转向亚太地区"],"a":1,"k":"二战后国际格局","e":"英国借英联邦会议协调对日政策并自诩“良好示范”，意在借助英联邦力量维持其日益衰落的大国地位，故选B。A“一致”绝对化。","id":"zj2026-16","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":17,"q":"印加人的历史以口述传统传承。西班牙人对印加王国产生兴趣时，印加人提供的回忆受时间、政治经济目的及对殖民者镇压的警惕影响；远征队队长的堂弟佩德罗·皮萨罗直到1571年才完成回忆录，其“即时感”被几十年在秘鲁生活的知识和失去的记忆冲淡。由此可知","o":["在没有文字的国度，还原历史真相的主要依据是口述史料","口述者的立场决定口述史的价值，他者的回忆具有客观性","口述回忆是经过修饰的记忆，存在立场、时间因素等局限","当事人、亲历者的口述回忆具有即时感，其细节真实可靠"],"a":2,"k":"史料实证","e":"无论被征服者的口述还是征服者后代的回忆，都受立场、时间、政治目的影响而被修饰，难以完全客观，故选C。","id":"zj2026-17","src":"浙江","year":2026,"paper":"2026年6月浙江选考"},{"no":1,"q":"中华文明是人类最古老的文明之一。早在新石器时代，先民们就创造了丰富的物质和精神文化。这一时期","o":["种植粟和水稻，掌握养蚕缫丝技术","邦国林立，早期国家形成并发展","先后出现精美玉器、青铜器和铁器","氏族成员平等，未出现阶级分化"],"a":0,"k":"新石器时代","e":"新石器时代黄河流域种粟、长江流域种稻，并已掌握养蚕缫丝技术，故选A。邦国林立、早期国家形成属龙山文化至夏商时期，青铜器出现于夏商周、铁器出现于春秋战国，新石器时代晚期已出现阶级分化。","id":"zj2024a-1","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":2,"q":"文化是民族的血脉。中华优秀传统文化源远流长、博大精深。下列项中，由老子提出且体现朴素唯物观的是","o":["“大道之行也，天下为公”","“天行健，君子以自强不息”","“天行有常，不为尧存，不为桀亡”","“人法地，地法天，天法道，道法自然”"],"a":3,"k":"老子思想","e":"“人法地，地法天，天法道，道法自然”出自《老子》，以“道”为万物本原，体现朴素唯物观，故选D。A出自《礼记》，B出自《周易》，C是荀子主张。","id":"zj2024a-2","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":3,"q":"1896年，法国某考察团进入四川，留下记载：“在彭山县进入了令人赞叹的成都平原——它遍地庄稼，人口稠密……繁荣富庶，令人难以置信，其中一个重要因素就是当地人充分领悟、广泛使用的灌溉体系。”这一“灌溉体系”得益于","o":["都江堰的修建","芍陂的兴建","郑国渠的兴修","灵渠的开凿"],"a":0,"k":"古代水利工程","e":"战国时期秦国蜀守李冰主持修建都江堰，使成都平原成为“天府之国”，故选A。芍陂在安徽，郑国渠在关中，灵渠在岭南。","id":"zj2024a-3","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":4,"q":"史载：“（西）汉成帝初置尚书五人，其一人为仆射，四人分为四曹：常侍曹（主公卿），二千石曹（主郡国二千石），民曹（主凡吏民上书），客曹（主外国夷狄）。后又置三公曹（主断狱），是为五曹。”由此可知","o":["尚书台正式确立为新行政中枢","汉成帝开始设立中朝削弱相权","尚书各曹掌握朝廷的重要职能","尚书仆射控制中朝威胁到皇权"],"a":2,"k":"汉代尚书台","e":"尚书五曹分别主管卿官、郡国守相、吏民上书、外国事务和刑狱，说明尚书各曹已掌握朝廷重要职能，故选C。A“正式确立”材料不足以证明，B设中朝始于汉武帝，D材料无从体现。","id":"zj2024a-4","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":5,"q":"据《通典》记载，西汉末人口约6000万，历经700余年发展，至唐中期鼎盛的天宝年间人口约5300万，才大体接近西汉末的数字。造成这种现象的主要原因是","o":["生产工具、技术长期停滞不前","政局长期动荡、战乱频繁","疆域变化不定、人口不断外迁","土地兼并、南北经济衰退"],"a":1,"k":"魏晋人口与社会动荡","e":"东汉末至魏晋南北朝长期战乱、政权更迭，人口大量损耗，故七百年间人口未能超过西汉末，选B。生产技术在进步，材料未涉及人口外迁，南方经济得到开发而非衰退。","id":"zj2024a-5","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":6,"q":"明朝万历年间，浙江人李乐致仕回乡（嘉湖地区）后感慨：“昨日到城郭，归来泪满襟。遍身女衣者，尽是读书人。”“余乡二三百里内，自丁酉至丁未，若辈皆好穿丝绸绉纱湖罗，且色染大类妇人。”李乐感慨的主要原因是","o":["儒生的生活观念发生改变","江南丝织业发展高度繁荣","读书人经商成为新的时尚","男女平等观念日益普遍化"],"a":0,"k":"明清社会观念","e":"读书人普遍穿丝绸、染色类妇人，突破传统士人朴素的衣着规范，反映商品经济发展下儒生生活观念的变化，故选A。B是背景而非主旨，C、D材料无据。","id":"zj2024a-6","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":7,"q":"有学者认为：“道光（皇帝）算是个幸运者，白莲教的事是他父亲嘉庆皇帝了结的；洪秀全的大动干戈则留给了他的儿子咸丰皇帝去担当。但是，他躲开了这些，却躲不开另一种灾难，那就是相继困扰的边衅与外患。”下列“边衅与外患”中，发生于道光时期的是","o":["噶尔丹叛乱","鸦片战争","大、小和卓叛乱","中法战争"],"a":1,"k":"鸦片战争","e":"道光在位1820—1850年，1840—1842年鸦片战争正发生于此时，故选B。噶尔丹叛乱在康熙时，大小和卓叛乱在乾隆时，中法战争在光绪时。","id":"zj2024a-7","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":8,"q":"1929年7月至1930年1月间，英国历史学家汤因比参加太平洋国际学会年会，途经欧亚许多地方，记载了他“亲眼见到过往悉心研究过的人和事——那些书面报道里栩栩如生的人与事的真身”。在下列他途经的城市中，他不可能“亲眼见到”","o":["印度焦特布尔城：路上有卡车与汽车，整个城市都通了电灯","新加坡城：使用中国汉字、印度的泰米尔文和英文的告示牌","上海：国民革命军北伐，租界调来了大批部队驻防","北平：规模宏大、布局巧妙的明清皇宫——紫禁城"],"a":2,"k":"国民革命","e":"国民革命军北伐在1926—1928年，1929年7月后已结束，汤因比不可能在上海见到北伐，故选C。A、B、D均为当时可能见到的景象。","id":"zj2024a-8","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":9,"q":"1949年4月20日，英国“紫石英”号军舰闯入长江人民解放军防线，双方发生激烈炮战，该舰被击伤后搁浅。当时《纽约先驱论坛报》评论：“这个日子很有可能永垂史册，因为在这天……中共炮手轻蔑地把英国皇家海军搁到了一边，这一天标志着已经破产的中国旧政权终于被迫承认自己的无能。”7月30日，“紫石英”号灰溜溜地逃走。“紫石英”号事件表明","o":["中国人民反对外来侵略的坚强决心","国民党蒋介石集团统治的覆灭","人民解放军取得战略决战的完全胜利","百余年来旧中国屈辱外交的结束"],"a":0,"k":"新民主主义革命胜利","e":"解放军炮击擅闯防线的英国军舰，迫其搁浅、逃走，表明中国人民反对外来侵略的坚强决心，故选A。B指渡江战役占领南京，C战略决战指三大战役，D新中国成立才结束旧中国屈辱外交。","id":"zj2024a-9","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":10,"q":"有学者指出：“欧洲作物在美洲的一页农艺史，是在哥伦布二度来航才真正发轫。当他重返伊斯帕尼奥拉（今海地、多米尼加所在岛屿），带领17艘船只、1200名人手，还有各式作物种子、切枝……初期栽种成果便令人大受鼓舞。”下列项中，属于哥伦布能带去的“作物”是","o":["马铃薯","辣椒","小麦","玉米"],"a":2,"k":"新航路开辟与物种交流","e":"小麦原产西亚，是旧大陆作物，可由哥伦布带到美洲，故选C。马铃薯、辣椒、玉米均原产美洲，属美洲流向旧大陆的作物。","id":"zj2024a-10","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":11,"m":"（漫画）19世纪初，法国拿破仑与英国代表人物约翰·布尔隔地球而立，图下英文意为“跨世界：停下，还是越过”。","q":"对该图寓意解读最合理的是","o":["拿破仑帝国征服欧洲盛极一时","英国力阻拿破仑的扩张与称霸","资产阶级与封建贵族展开对决","英法两国联合用武力瓜分世界"],"a":1,"k":"拿破仑战争","e":"漫画中拿破仑欲跨越 globe、约翰·布尔伸手阻挡，寓意英国力图阻止拿破仑扩张、维护自身霸权，故选B。A只强调拿破仑一方，C、D与画面中英法对峙不符。","id":"zj2024a-11","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":12,"q":"咖啡原产非洲，6世纪传入阿拉伯半岛，15世纪后传播到欧洲。17世纪初威尼斯商人开设欧洲第一家咖啡馆，之后咖啡馆风行欧洲；与此同时欧洲人也在殖民地有计划地生产咖啡。1882年第一家国际性咖啡交易所在纽约开张，到20世纪初拉丁美洲成为世界咖啡生产中心，美国成为世界最大咖啡市场。据此判断，下列说法正确的是：①咖啡传入亚洲是在世界市场初步建立之后 ②咖啡传入欧洲源于启蒙思想家的大力宣传 ③拉丁美洲成为世界咖啡生产中心与近代不合理国际分工密切相关 ④美国成为世界最大咖啡市场得益于近代世界贸易与文化的交流","o":["①④","②③","②④","③④"],"a":3,"k":"世界市场与物种交流","e":"拉美沦为咖啡等初级产品产地、美国成为最大消费市场，是近代不合理国际分工和世界贸易、文化交流的结果，③④正确，故选D。咖啡6世纪已传入阿拉伯半岛，早于世界市场初步形成；传入欧洲与商贸活动有关，非启蒙思想家宣传。","id":"zj2024a-12","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":13,"q":"20世纪二三十年代，在狱中的尼赫鲁写道，抗议、祈求、武装起义这些方式在印度都行不通，“就在此时，甘地提出了不合作运动的指导思想……非暴力抵抗尽管是非暴力的，但它……是一种发挥群众作用的有效方式……这种不合作运动的指导思想加上甘地的卓越人格顺应了全国的诉求，使国家充满了希望”。下列项中，对上述材料理解正确的是","o":["非暴力不合作是当时印度争取民族独立和解放斗争的唯一形式","甘地的人格是印度群众接受非暴力不合作斗争方式的首要原因","非暴力不合作运动兴起时就明确提出印度完全独立的政治主张","非暴力不合作运动使印度争取民族独立和解放的前景值得期待"],"a":3,"k":"甘地非暴力不合作","e":"尼赫鲁认为不合作运动顺应全国诉求、使国家充满希望，说明其对印度民族解放前景值得期待，故选D。A“唯一”、B“首要原因”表述绝对，C不符合运动初期主张。","id":"zj2024a-13","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":14,"q":"1970年2月，美国总统尼克松在向国会提交的第一个外交报告中写道：“中国人民是伟大的、富有生命力的人民，他们不应该继续孤立于国际大家庭之外……我们采取力所能及的步骤来改善同北京的实际上的关系，这肯定是对我们有益的，同时也有利于亚洲和世界的和平与稳定。”历史证明，尼克松政府“改善同北京的实际上的关系”有利于：①越南战争的结束 ②中国与法国的建交 ③中国与日本正式建交 ④古巴导弹危机解决","o":["①②","①③","②④","③④"],"a":1,"k":"中美关系正常化","e":"中美关系缓和推动美国结束越南战争，并直接促进1972年中日邦交正常化，①③正确，故选B。中法建交在1964年，古巴导弹危机在1962年，均早于中美缓和。","id":"zj2024a-14","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":15,"m":"（表）世界各地区饥饿人口数量及饥饿发生率：1990—1992、1995—1997、2005—2007年，世界由8.434亿、16%变为7.875亿、14%，再变为8.475亿、13%；发展中国家由8.267亿、20%变为7.681亿、17%，再变为8.352亿、16%；亚洲及太平洋由5.879亿、20%降至4.981亿、16%，再升至5.545亿、16%；拉美由0.543亿、12%降至0.471亿、8%；近东和北非由0.196亿、6%升至0.324亿、7%；撒哈拉以南非洲由1.649亿、34%升至2.012亿、28%；发达国家均低于5%。","q":"阅读下表，据此可知","o":["发展中国家的饥饿人口数量与饥饿发生率同向变化","粮食杂交育种新技术为世界消除饥饿作出突出贡献","发展中国家不同区域的饥饿人口数量均持续下降","保障粮食安全仍应是世界各国政府的重要职责"],"a":3,"k":"粮食安全","e":">世界饥饿人口先降后升、发生率缓慢下降，发展中国家各区域有升有降（撒哈拉以南非洲持续上升），说明饥饿问题依然严峻，保障粮食安全仍是各国政府的重要职责，故选D。A“同向”、C“均持续下降”与表格不符，B材料无据。","id":"zj2024a-15","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":16,"q":"清顺治十三年（1656年），监察御史朱克简在《题为停造无益之黄册事》中奏称：“臣等细查科臣移送旧造黄册，系崇祯十五年（1642年），竟预造至二十四年，其间户口多寡，皆预定遥度，原非确数。”由此可知","o":["清朝因明朝“预造”而停造黄册","明朝官员为侵吞赋税而虚造黄册","明末赋税征收与实际户口数脱节","明末政治腐败导致户籍制度崩溃"],"a":2,"k":"明清户籍制度","e":"黄册预造至崇祯二十四年、户口“预定遥度”而非实数，说明明末赋税征收所依据的户口与实际脱节，故选C。材料未说明清朝因此停造，也未提及官员侵吞或制度崩溃。","id":"zj2024a-16","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":17,"q":"辛亥革命时期，不少革命党人头脑中只有“排满”二字，以为“清室退位，即天下事大定”。南北议和时，孙中山要求继续把革命推向前进，反对向袁世凯妥协，但“党人即起异议，谓予（孙中山）所主张者理想太高，不适中国之用，众口铄金，一时风靡，同志之士亦悉惑焉”。材料旨在说明","o":["三民主义思想不适合中国的实际","南北议和改变了辛亥革命的性质","革命党人尚未普遍认同三民主义","孙中山主张发动反袁的二次革命"],"a":2,"k":"辛亥革命","e":"党人以“理想太高”为由反对孙中山继续革命，只求清室退位，说明革命党人尚未普遍认同三民主义，故选C。A是党人偏见而非材料主旨，B性质未变，D二次革命在1913年。","id":"zj2024a-17","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":18,"q":"广交会见证了中国外贸结构与质量的巨变。1957年4月27日《人民日报》刊登消息《出口商品交易会在广州举行》，记录新中国第一次举全国之力办起的外贸活动。1999年第86届广交会上，机电产品首次跃升为第一大类出口产品。2001年后广交会“一位难求”，被视为“中小企业孵化器”。自第101届起全称改为“中国进出口商品交易会”。1957—2020年中国外贸进出口总额增长3000多倍，跃居世界第一贸易大国。材料主要反映了","o":["广交会是中国外贸第一展","中国以开放姿态进行社会主义现代化建设","广交会是对外开放的窗口和经济体制改革的试验田","中国“引进来”和“走出去”相结合开放战略的实施"],"a":1,"k":"对外开放","e":"从1957年创办到成为世界第一贸易大国，广交会的发展体现中国以开放姿态推进社会主义现代化建设，故选B。A、C、D只概括某一侧面，不能涵盖全过程。","id":"zj2024a-18","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":19,"q":"中世纪开始后的数百年间，亚里士多德已被人们忘在脑后，尽管其希腊文原稿在拜占庭保存完好。但在750至900年间，所有亚里士多德著作都被译成阿拉伯文，其中一些直接译自希腊文，一些由古叙利亚文转译；之后又从阿拉伯文译成拉丁文。到13世纪，亚里士多德几乎所有著作都有了拉丁文译本并闻名西方，最大的翻译中心是西班牙的托莱多。上述材料旨在说明","o":["阿拉伯商人和旅行家成为东西方文化交流的桥梁","西方文明的传承在一定程度上受惠于伊斯兰文明","亚里士多德是一位“百科全书式”的古希腊学者","希腊字母演化到拉丁字母经历了相当漫长的过程"],"a":1,"k":"阿拉伯文化与文明交流","e":"亚里士多德著作经阿拉伯文翻译保存再译成拉丁文，才重新为西方所知，说明西方文明的传承受惠于伊斯兰文明，故选B。A主体不符，C、D非材料主旨。","id":"zj2024a-19","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":20,"m":"（图）亚欧游牧民族大迁徙示意图：匈奴诸部落、日耳曼诸部落、大月氏诸部落、斯拉夫人的迁徙方向箭头，并标注西晋时期中国各族活动范围、东西罗马帝国分界线。","q":"图中所示路线反映的史实是","o":["丝绸之路的开通","蒙古军队西征","亚欧游牧民族大迁徙","中国造纸术的传播"],"a":2,"k":"亚欧游牧民族大迁徙","e":"图中匈奴、日耳曼、大月氏、斯拉夫等游牧民族多向迁徙，并与西晋、东西罗马帝国并置，反映3—6世纪亚欧游牧民族大迁徙，故选C。丝绸之路、蒙古西征、造纸术传播的路线与箭头方向不符。","id":"zj2024a-20","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":21,"q":"马克思、恩格斯在《德意志意识形态》中说：“只有随着生产力的这种普遍发展，人们的普遍交往才能建立起来……各个相互影响的活动范围在这个发展进程中越是扩大，各民族的原始封闭状态由于日益完善的生产方式、交往以及因交往而自然形成的不同民族之间的分工消灭得越是彻底，历史也就越是成为世界历史。”这段话旨在","o":["强调生产力和生产关系之间的辩证关系","反映生产方式、交往和分工之间的相互关系","阐明各民族在世界历史发展中的重要作用","揭示人类社会从分散到整体演进的根本动力"],"a":3,"k":"唯物史观与世界历史","e":"材料从生产力发展、普遍交往和分工扩大出发，说明历史由民族封闭走向世界历史，揭示人类社会从分散到整体演进的根本动力，故选D。A、B、C均只涉及其中的某一环节。","id":"zj2024a-21","src":"浙江","year":2024,"paper":"2024年1月浙江首考"},{"no":1,"q":"据王国维研究，手定周制者“实惟周公”。史谓周公“敬天保民”，“起以待士，犹恐失天下之贤人”。据此分析，西周礼乐制度的中心点在于","o":["天","地","人","法"],"a":2,"k":"西周礼乐制度","e":"周公“敬天”而以“保民”为归，“待士”而恐失贤人，礼乐制度关注的重心是现实的人及其秩序，故选C。天只是观念基础，地非法定核心概念，西周重礼乐教化而非以法治国。","id":"zj2025a-1","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":2,"q":"大运河开凿之始，其形犹如一张弓；随时空流转，运河不再走弓背，而是“裁弯取直”直接走弓弦，这就是今天人们熟知的京杭大运河。大运河“裁弯取直”的变化是在","o":["隋朝","宋朝","元朝","清朝"],"a":2,"k":"大运河","e":"隋朝大运河以洛阳为中心，形如弓背；元朝定都大都，为南粮北运，弃洛阳而裁弯取直，形成京杭大运河，故选C。","id":"zj2025a-2","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":3,"q":"清末北京竹枝词云：“巨舰飞来瞬息中，未从江海鼓腥风。全亏诸老能调护，半壁东南保障功。”时人谓：“沿江沿海安堵如故，皆张（之洞）、刘（坤一）二制军调护之力。”材料从一个侧面反映该事件","o":["严重动摇清政府的统治根基","推动湘淮系官僚集团崛起","深刻影响洋务运动自强政策","打击了帝国主义在华势力"],"a":0,"k":"东南互保","e":"材料指东南互保：张之洞、刘坤一等督抚与列强约定互不侵犯，保东南安定，显示地方督抚势力膨胀、中央集权受冲击，故选A。湘淮集团崛起于太平天国时期，洋务运动已破产，东南互保也未打击列强。","id":"zj2025a-3","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":4,"q":"当代中国有抟土造人说，古代世界某地区也有泥巴发明说。人们制作的泥偶雕像、刻划符号生动有趣，如在泥板上用符号代表食物、面包，并发明60进制，用于测量土地、计算粮食产量。该地区位于","o":["东亚","西亚","南美","北非"],"a":1,"k":"古代西亚文明","e":"两河流域苏美尔人在泥板上书写楔形文字，发明60进制用于土地测量和粮食计算，属西亚，故选B。东亚用十进制，印加无文字，埃及用莎草纸和十进制。","id":"zj2025a-4","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":5,"q":"有学者认为，在某些方面，希腊化文明的贡献就在于保存之功。希腊化时代的学者系统整理、研究了古典希腊的文学、史学、地理学作品，基本形成今天看到的版本。下列传世著作能体现希腊化时代“保存之功”的是","o":["《摩诃婆罗多》","《荷马史诗》","《查士丁尼法典》","《伊戈尔远征记》"],"a":1,"k":"希腊化时代文化","e":"《荷马史诗》是古典希腊文学代表作，经希腊化时代学者整理保存而流传，故选B。《摩诃婆罗多》属印度，《查士丁尼法典》属罗马，《伊戈尔远征记》属俄罗斯。","id":"zj2025a-5","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":6,"m":"（漫画）“地球修理工”满脸忧愁地看着汽车引擎盖下频发的“山火、飓风和海啸”，无从下手。","q":"该漫画意在说明","o":["能源危机严重影响着全球化的进程","国际社会消极应对非传统安全威胁","交通安全成为城市化进程中的普遍问题","生态环境恶化威胁着人类的生存和发展"],"a":3,"k":"环境问题","e":"漫画把山火、飓风、海啸等生态灾害绘成地球“引擎”故障，修理工无从下手，意在说明生态环境恶化威胁人类生存发展，故选D。漫画未涉及能源、国际应对态度或交通安全。","id":"zj2025a-6","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":7,"q":"春秋战国时期，文化上的一个明显现象是学术从“学在官府”的制度体系里脱离出来，文化格局发生重大变化。能够体现这一重大变化的是","o":["旧贵族体系的瓦解","变法运动成为时代潮流","诸子百家学说出现","儒家学说成为主流思想"],"a":2,"k":"百家争鸣","e":"学术下移、私学兴起，诸子百家著书立说、相互争鸣，正是文化格局重大变化的表现，故选C。A、B属政治领域，儒家成为主流在汉武帝时。","id":"zj2025a-7","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":8,"m":"（图）唐中叶后城市间经济交往与商品流向：长安—洛阳—汴州一线，成都、荆鄂、江淮城市群、广州之间以实线表示主要流向、虚线表示次要流向，南方城市间联系密集。","q":"据此分析可知","o":["商品流向呈南北均衡","经济重心逐渐南移","长途和大额贸易兴起","海上丝绸之路开辟"],"a":1,"k":"经济重心南移","e":"图中成都、荆鄂、江淮城市群、广州等南方城市经济交往活跃，南方地位上升，反映经济重心逐渐南移，故选B。流向并不均衡；长途大额贸易兴盛于明清；海上丝路汉代已开辟。","id":"zj2025a-8","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":9,"q":"1836年，某外文刊物发表旅华英人《迫切需要与中国缔约》一文，认为贸易增长势必要开辟新的门径，但在中国却受到阻碍，提出“要和中国签订一个条约，这个条约必须是在刺刀尖下依照我们的命令缔结，又必须在大炮的瞄准下发生效力”。据此，该文意图","o":["要求英国武力对华进行市场扩张","维护英国垄断资产阶级的利益","迫使中国增开沿海内陆贸易口岸","谋取对华贸易片面最惠国待遇"],"a":0,"k":"鸦片战争背景","e":"文章主张在“刺刀尖下”“大炮瞄准下”缔约，实即鼓吹以武力打开中国市场、扩张贸易，故选A。垄断资产阶级形成于第二次工业革命，增开口岸、片面最惠国待遇是战后条约内容。","id":"zj2025a-9","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":10,"q":"1926年底，邹韬奋接办《生活》周刊，发表大量讨论升学、就业、婚姻等生活问题的文章。进入1930年代，他的言论“渐渐注意于社会的问题和政治的问题，渐渐由个人出发点转到集体的出发点了”，将中国的唯一出路寄托于人民大众。这一转变缘于","o":["个人主义式微，集体主义渐长","生活问题不再是社会关注的焦点","民族危机加深与国民党统治腐败","政治上分崩离析，军阀混战局面加剧"],"a":2,"k":"局部抗战时期的救亡","e":"1931年九一八事变后民族危机加深，国民党统治腐败、加紧“围剿”，促使邹韬奋从个人生活问题转向社会政治、寄望人民大众，故选C。A空泛，B不符事实，D是北洋军阀时期特征。","id":"zj2025a-10","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":11,"m":"（图）报纸“号外”：大字标题“卢沟桥日军挑衅”“炮击我宛平县城”“宋部力抗战事昨晚未止”“我方坚决拒日所提先撤兵条件”。","q":"报纸“号外”报道的事件标志着","o":["局部抗战开始","华北事变发生","抗战进入相持阶段","二战在亚洲的爆发"],"a":3,"k":"七七事变","e":"号外报道的是1937年七七事变，日本发动全面侵华战争，中国开始全民族抗战，也成为第二次世界大战在亚洲爆发的标志，故选D。局部抗战始于九一八，华北事变在1935年，相持阶段始于1938年广州、武汉陷落后。","id":"zj2025a-11","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":12,"q":"1992年下半年，国家物价局颁布新的《价格管理目录》，中央直接管理价格的商品由737种减少到89种，工业生产资料大部分并轨实行单一的市场价格，放开了原来尚未放开的工业消费品价格。上述举措的出台","o":["反映了社会主义改造的完成","开启了经济体制改革新局面","标志着以市场调节为主的价格机制形成","顺应建立社会主义市场经济体制的要求"],"a":3,"k":"社会主义市场经济体制","e":"1992年中共十四大确立建立社会主义市场经济体制的目标，大幅放开价格管理正是顺应这一要求，故选D。社会主义改造完成于1956年，改革开放新局面始于十一届三中全会，价格机制尚未涵盖农产品。","id":"zj2025a-12","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":13,"q":"有史著谓，达·伽马从印度满载而归获得丰厚利润的消息，像“晴天霹雳”一样震撼着威尼斯。当时有威尼斯商人在日记中写道：“收到此消息的时候，整个城市的人……都目瞪口呆，最聪明的人都认为，这是他们听过的最坏的消息。”史著中“可怕的预感”是指","o":["传统商路将因新航路开辟而中断","价格革命会冲击欧洲的封建制度","“地圆说”的证实势必动摇传统信仰","欧洲商业格局将要发生重大变化"],"a":3,"k":"新航路开辟","e":"达·伽马开辟绕非洲到印度的新航路，使欧洲贸易中心由地中海转移到大西洋沿岸，威尼斯商业地位将衰落，故“可怕的预感”是欧洲商业格局将发生重大变化，选D。A“中断”绝对，B是价格革命，C是麦哲伦环球航行。","id":"zj2025a-13","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":14,"q":"17世纪90年代，英国议会根据《财政筹款特别法案》批准成立英格兰银行，英王威廉三世与玛丽二世成为其股东。该行宗旨“促进广大公众的利益”，规定军费批文除需议会通过，还需国王印章。据此判断，此时英国实行","o":["民主共和制","君主立宪制","责任内阁制","等级君主制"],"a":1,"k":"英国君主立宪制","e":"议会掌握财政批准权、国王权力受议会限制，同时保留世袭君主，符合君主立宪制，故选B。民主共和制无世袭君主；责任内阁制形成于18世纪；等级君主制是13—16世纪形态。","id":"zj2025a-14","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":15,"m":"1880年《哈泼斯周报》图绘：旧金山唐人街庆贺新年，商铺小伙竞相高挑鞭炮、争夺头彩，人们拱手作揖、互相拜年，人群中有数位白人面孔。","q":"作为史料，该图反映了","o":["美国政府对华人移民的排斥政策","赴美华工对美国西部开发的贡献","美国社会充斥对多元文化的偏见","赴美华人保留和传播着中华文化"],"a":3,"k":"文化交流","e":"唐人街放鞭炮、拱手拜年等习俗在旧金山延续，且有白人参与，说明赴美华人保留并传播中华文化，故选D。图中无排斥政策、修建铁路等贡献或文化偏见的信息。","id":"zj2025a-15","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":16,"m":"（图）1918年8月苏维埃政权控制区及①—④城市位置：①位于波罗的海沿岸涅瓦河口，②位于内陆的莫斯科，③位于伏尔加河中游的喀山，④位于伏尔加河下游、里海以北的察里津。","q":"苏维埃政权最初的定都地，位于","o":["①","②","③","④"],"a":0,"k":"十月革命","e":"1917年十月革命后苏维埃政权定都彼得格勒，即图中波罗的海沿岸涅瓦河口的①，故选A。1918年3月才迁都莫斯科（②），③喀山、④察里津均非最初首都。","id":"zj2025a-16","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":17,"m":"（漫画）美国“满面笑容”地堆砌写有“数字壁垒”的高墙，墙上仅留狭小“APP”通道，使其他国家应用程序进入更加困难。","q":"该漫画旨在反映","o":["社会信息化使信息安全的保护日益困难","美国试图阻碍数字信息的正常流通","人机关系面临前所未有的挑战","美国热衷于创造数字壁垒纪录"],"a":1,"k":"社会信息化","e":"漫画以美国堆砌“数字壁垒”、阻碍他国App进入，讽刺其人为设置障碍、妨碍数字信息正常流通，故选B。漫画未涉及信息安全防护困境、人机关系或“纪录”。","id":"zj2025a-17","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":18,"q":"墓志铭是古代重要的文献形式。出土的唐朝《永泰公主墓志铭》载公主“自蛟丧雄锷，鸾愁孤影”，又载其“珠胎毁月……以大足元年九月四日薨，春秋十有七”，意谓因怀孕患病去世；但新、旧《唐书》和《资治通鉴》记载，永泰公主与丈夫等人因触怒武则天而招致杀身之祸。两种史料记载的矛盾说明","o":["每一种陈述都是一种文本，反映出历史建构的多元性","史料记载体例的不同，影响历史记录与叙述的对与错","旁观者清，时间越久越接近历史的真相","眼见为实，距离越近越接近历史的真相"],"a":0,"k":"史料实证","e":"墓志铭与正史对同一事件叙述不同，各有其文本立场与建构，说明历史叙述具有多元性，故选A。体例不决定对错，时间久暂、距离远近也不必然更接近真相。","id":"zj2025a-18","src":"浙江","year":2025,"paper":"2025年1月浙江首考"},{"no":1,"q":"周文王告诫太子：“汝慎守勿失，以诏有司，夙夜勿忘，若民之向引……敬之哉！倍（背离）本者槁。”这一告诫体现的政治思想是","o":["以法为教","以民为本","民贵君轻","无为而治"],"a":1,"k":"先秦民本思想","e":"材料反复告诫太子守政、勿忘民众向背，强调背离根本就会枯槁，体现重视民心、以民为本，故选B。以法为教属法家；民贵君轻是孟子比较君民地位的主张，材料未作比较；无为而治属道家。","id":"zj2026a-1","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":2,"q":"元代小品文《乌宝传》以诙谐语言讽刺当时的货币崇拜：“初，宝之先有钱氏者，亦以通神之术显。迨宝出，而钱氏遂废……宝轻薄柔默，外若方正，内实垢污……自公卿以下，莫不敬爱。”文中的“宝”是指","o":["布币","纸钞","庄票","银元"],"a":1,"k":"元代纸币","e":"元代大量发行纸钞（宝钞），纸质轻薄、印制方正，公卿百姓皆重其“通神”之力，故“宝”指纸钞，选B。布币行于先秦，庄票盛于清代，银元流行于近代。","id":"zj2026a-2","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":3,"m":"（图）1934年中央苏区宣传画：图1《瑞金在准备春耕》，农民扶犁开荒，旁书“把荒田变成熟地”；图2《节省粮食》，群众把粮食倒入粮囤，旁书“节省粮食送给红军”。（分别载《青年实话》1934年3月、《红色中华》1934年6月）","q":"下列两幅宣传画的主旨是","o":["开源节流，支持革命","自己动手，丰衣足食","减租减息，一致抗日","土地改革，支援前线"],"a":0,"k":"农村革命根据地","e":"1934年中央苏区反“围剿”形势严峻，春耕开荒是“开源”，节省粮食是“节流”，共同指向支援革命战争，故选A。B是抗战时期大生产运动，C是抗战时期土地政策，D是解放战争时期土改。","id":"zj2026a-3","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":4,"q":"某学者指出，古代有一个世界性的帝国，地跨亚非欧三大洲，包括了两河流域、埃及和印度河三个古文明中心，并且接近了另一个古文明中心——希腊的边缘。该帝国是","o":["波斯帝国","贵霜帝国","赫梯帝国","亚历山大帝国"],"a":0,"k":"古代帝国","e":"波斯帝国兴起于伊朗高原，扩张后地跨亚非欧，囊括两河流域、埃及和印度河流域，并逼近希腊城邦边缘，故选A。贵霜偏居中亚南亚，赫梯在小亚细亚，亚历山大帝国虽地跨三洲但已深入希腊本土而非“接近边缘”。","id":"zj2026a-4","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":5,"q":"14世纪初，法国国王腓力四世首开三级会议的先河。此后，国王需要资金或进行破除旧习惯的立法，就召开三级会议。15世纪下半期的国王路易十一却很少召开三级会议，平时主要依靠御前会议提供咨询，其成员皆由国王任命。这一变化反映了法国","o":["等级君主制崩溃","贵族丧失政治权力","王权进一步强化","内阁制度逐步形成"],"a":2,"k":"中古西欧王权","e":"三级会议是等级君主制下王权借助各等级代表协商的机构；路易十一改以国王任命的御前会议为咨询机关、少开三级会议，说明国王摆脱等级代表制约，王权进一步加强，故选C。等级君主制并未崩溃，贵族仍保有权力；内阁制形成于近代英国。","id":"zj2026a-5","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":6,"m":"（表）四人入仕途径：①“举进士，授刑部主事”；②“袭父爵，以功除统万镇将”；③“举贤良方正，以对策为议郎”；④“举孝廉不就，司徒辟，以高第为侍御史”。","q":"为政之要，莫先于用人。表中历史人物的入仕途径，其中为察举制的是","o":["①","②","③","④"],"a":2,"k":"中国古代选官制度","e":"察举制由地方长官考察推荐、朝廷策试任用，③“举贤良方正，以对策为议郎”正合此制，故选C。①进士属科举，②袭爵属世卿世禄，④举孝廉后由司徒征辟且未就，属征辟。","id":"zj2026a-6","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":7,"q":"明代文人徐咸在笔记中写道：国初民间妇人遇婚嫁饮宴皆服团袄为礼衣，非仕宦族有恩封者不敢用冠袍；如今士民之家遇嫁娶必假珠冠袍带以荣，乡间富民必假黄凉伞以拥蔽其妇，“僭乱至此，殊为可笑”。徐咸批评的社会现象主要是","o":["商品经济发展加剧社会分化","地方官府对奢靡乱象不作为","追求个性自由引发道德滑坡","奢华之风破坏社会等级秩序"],"a":3,"k":"明清社会风气","e":"材料强调原本只有仕宦受封之家才能用的冠袍、黄凉伞，被士民、富民僭用，批评的是奢华逾制、破坏等级秩序，故选D。A、B、C均未抓住“僭乱”这一等级违制的主旨。","id":"zj2026a-7","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":8,"q":"1912年临时参议院选举袁世凯为临时大总统后，孙中山向革命党人表示：清帝退位、民国统一，建设之事自宜让有政治经验之人；“且总统不过国民公仆，当守宪法，从舆论……若在吾党，不必身揽政权，亦自有其天职，更不以名位而为本党进退之征”。孙中山旨在强调","o":["民主共和政体在中国初步确立","国家建设需要丰富的政治经验","临时大总统须遵守《临时约法》","移交政权有利于巩固革命成果"],"a":3,"k":"辛亥革命","e":"孙中山以“民国统一”“总统为国民公仆”“不必身揽政权”说服党人接受让位，意在说明交权是完成共和、巩固革命成果的选择，故选D。A、B、C虽在文中有所涉及，但不是对党人劝说的核心。","id":"zj2026a-8","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":9,"m":"1936年《晶报》报道某地舞厅场景：电影宣传国防被禁，而跳舞宣传国防还不太至于被干预；舞厅顾客在乐手演奏抗日歌曲时更加热情高涨，通过麦克风唱起《抗敌歌》。","q":"这一场景最有可能发生在","o":["沈阳","延安","上海","台北"],"a":2,"k":"局部抗战","e":"1936年上海租界娱乐业繁荣，当局禁止国防电影却难以完全禁绝舞厅演唱抗日歌曲，故场景最可能在上海，选C。沈阳已沦陷于日本，延安是中共中央所在地，台北处于日本殖民统治下，均不可能出现此种情形。","id":"zj2026a-9","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":10,"q":"1953年，周恩来在全国财经会议预备会议上指出，我国新民主主义的制度是一个过渡的制度；过渡时期国家经济的发展、半社会主义合作社的增长、公私合营企业的发展、农业互助合作的增多，都是增加社会主义成分，“最后走完了这个过渡阶段，就到达了社会主义社会”。周恩来的讲话表明，我国","o":["“一五”计划初步改变了工业的落后面貌","社会主义改造完成了生产关系的重大变革","国民经济恢复为社会主义革命奠定了基础","找到了适合自身特点的社会主义改造道路"],"a":3,"k":"三大改造","e":"讲话强调通过合作社、公私合营、互助合作等和平渐进方式增加社会主义成分，走完过渡阶段，说明我国已找到适合自身特点的社会主义改造道路，故选D。A材料未提工业化成就，B完成于1956年，C恢复国民经济是1949—1952年。","id":"zj2026a-10","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":11,"q":"1978年7至9月，《光明日报》相继刊登山西读者陈寿昌的来信《农村集市贸易应该恢复》及群众来信《陈寿昌的信说得好》《不能再“撵集”了》，又刊发山西一些地方关闭集市造成严重后果的调查报告和《关闭集市贸易是前进吗》的评论员文章。随后山西省委决定开放全省集市贸易，集市恢复方便了群众生活、促进了农副业发展。这反映出","o":["改革首先在农村取得了突破","思想解放激发社会经济活力","经济体制转变促进集市繁荣","私营经济的经营自主权扩大"],"a":1,"k":"改革开放前夕的思想解放","e":"《光明日报》组织讨论、批评“撵集”，推动山西恢复集市并活跃经济，体现思想解放冲破旧观念、激发社会经济活力，故选B。家庭联产承包责任制当时尚未推开，市场经济体制目标1992年才提出，材料也未涉及私营经济。","id":"zj2026a-11","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":12,"m":"（表）2014年以来部分省级政务服务App：北京“北京通”、上海“随申办”、重庆“渝快办”、浙江“浙里办”、广东“粤省事”、吉林“吉事办”、河北“冀时办”、内蒙古“蒙速办”、甘肃“甘快办”。","q":"对此表解读最合理的是","o":["区域特色文化有机融入政府服务","政府职能转变提升了基层治理能力","人工智能技术推动数字城市建设","信息化助力打造高效的服务型政府"],"a":3,"k":"社会信息化","e":"各地以省级政务App集中办理服务事项，名称多取本省简称，便利群众办事，体现信息化推动政府职能转变、打造高效服务型政府，故选D。A只是命名现象，B“基层治理”、C“人工智能”均超出材料。","id":"zj2026a-12","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":13,"q":"雅典进入城邦时代后，城邦逐步介入人们的日常生活，设置专门官员组织戏剧表演、评选优秀剧目。《俄狄浦斯王》塑造战胜怪物、拯救城邦、勇于担责、自我救赎的国王；《安提戈涅》刻画为城邦整体利益甘愿自我牺牲的人物。公民看戏不交钱，甚至有观剧津贴。据此可知","o":["雅典戏剧是古代希腊文学的最高成就","观看戏剧是雅典公民参政的重要方式","戏剧承载着雅典城邦公民教育的功能","城邦主导了雅典公民的娱乐休闲活动"],"a":2,"k":"古希腊城邦文化","e":"城邦出资组织戏剧、塑造担责救城与牺牲为城的形象、发放观剧津贴，说明戏剧承担着培育公民城邦意识的教育功能，故选C。A“最高成就”无从比较，B参政方式主要是公民大会，D“主导”过度。","id":"zj2026a-13","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":14,"q":"1851年英国工程师罗伯茨回忆：1824年海德纺纱工人罢工持续三个月，为让纺纱机自动运转，整个棉纺业雇主代表团亲自等候，要求他把注意力转向纺纱；“机器一旦制造出来，雇主们就认为目的已经达到，他们随时能用机器对工人施以惩罚”。据此可知，雇主们意在","o":["以技术革新应对工人反抗","组织联盟以镇压工人运动","通过工厂制提高劳动效率","用机器发明带动工业革命"],"a":0,"k":"工业革命","e":"雇主在罢工压力下催促发明自动纺纱机，并直言机器可惩罚工人，说明其目的是以技术革新替代人力、应对工人反抗，故选A。B、C、D均非材料所述雇主直接意图。","id":"zj2026a-14","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":15,"q":"1945年初，英美希望苏联在击败德国后参加对日作战，并在雅尔塔会议上给予苏联诸多利益。美国原子弹试验成功后，丘吉尔说：“我们不需要俄国人了。日本战事的结束不再倚赖于他们的大军源源参战……因此那一连串的欧洲问题，可以就他们本身的利害并且按照联合国的大原则来处理。”丘吉尔不再需要苏联对日作战的主要目的是","o":["避免盟军更大规模的牺牲","遵照联合国原则处理问题","阻止苏联在远东发展势力","在欧洲谋求更多战后利益"],"a":3,"k":"二战后国际格局","e":"丘吉尔明确把“不需要俄国人”与“欧洲问题可以按他们本身的利害处理”相连，意在摆脱苏联牵制、在欧洲战后安排中为英国谋取更多利益，故选D。A不符合“主要目的”，B是外交辞令，C材料未提及远东势力。","id":"zj2026a-15","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":16,"m":"（图）著作内容：在欧洲——苏共二十大召开，部分东欧国家希望摆脱苏联控制，走独立发展道路；在非洲——埃及收回苏伊士运河主权，突尼斯、摩洛哥、加纳等国独立运动风起云涌；在美洲——美国黑人民权运动蓬勃发展，古巴人民捍卫国家主权斗争迅速发展。","q":"下列项中，最适合该著作的书名是","o":["《1956：觉醒的世界》","《1956：混乱的世界》","《1956：和平的世界》","《1956：冷战的世界》"],"a":0,"k":"二战后民族民主运动","e":"东欧寻求独立发展、非洲民族独立、美国民权运动和古巴捍卫主权，共同体现民族意识、民主意识的觉醒，故选A。这些是进步性事件而非“混乱”，当时冷战与局部冲突并存也非“和平”，D只突出美苏对抗。","id":"zj2026a-16","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":17,"q":"某探险队在库伦北发掘古墓三群二百二十一座，发现绣织物有中国、波斯及希腊式，与其他考古发现相印证俱为汉代物品；又据五铢钱、汉镜及汉通行隶字，证明其为汉代之墓。彼时匈奴正占据此地，故可证为匈奴墓。对此解读最合理的是","o":["全球视野有利于推动历史认识的深化","出土文物须结合特定的时空予以考察","实物史料的运用需要借助考古学方法","多元阐释有助于认识考古资料的价值"],"a":1,"k":"史料实证","e":"绣织物、五铢钱、汉镜、隶字须与“汉代”“匈奴占据库伦”这一特定时空结合，才能判定墓葬族属，说明出土文物须结合特定时空考察，故选B。A、C、D均非材料主旨。","id":"zj2026a-17","src":"浙江","year":2026,"paper":"2026年1月浙江首考"},{"no":1,"q":"商业是社会发展到一定阶段的产物。下列四处考古遗址所出土器物能表明商业已有较高程度发展的是","o":["陶釜、蚌器、骨角器等","指环、牙器、臂玉环等","石斧、石磨棒、石磨盘等","骨贝、青铜贝、包金贝等"],"a":3,"k":"商业起源","e":"贝是早期交换媒介，骨贝、青铜贝、包金贝作为货币形态，说明交换和商业已有较高程度发展，故选D。其余为生活用具、装饰品和农具。","id":"sd2024-1","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":2,"q":"西周时期，诸侯国在奉行周礼的同时，多尊重当地原有风俗；春秋战国时期，诸侯国变革礼制、移风易俗成为普遍现象。诸侯国转变做法主要是为了","o":["重构统治秩序","限制贵族特权","以德行教化民众","打破宗法血缘关系"],"a":0,"k":"社会转型","e":"春秋战国礼崩乐坏、兼并激烈，各国变法移风易俗旨在建立适应集权需要的统治秩序，故选A。","id":"sd2024-2","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":3,"m":"《宋史·王猎传》：王猎“累应进士不第，乃治生积钱，既而叹曰：‘此败吾志也。’悉以班（分发）诸亲族。庆历用兵，诏求遗逸，范仲淹荐之，得出身为永兴蓝田主簿”。","q":"王猎的经历反映出宋代","o":["士人价值取向发生变化","传统观念制约阶层流动","商人政治地位得到提高","经济发展影响选官方式"],"a":1,"k":"宋代社会","e":"王猎经商致富却认为“败吾志”，弃商求仕，说明“重农抑商”“崇文”的传统观念仍制约着士人的选择和社会流动，故选B。","id":"sd2024-3","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":4,"q":"宋元时期，畜牧兽医专著记述最多的是马，并以医马、相马的书为多；明清时期，最主要的记述对象是牛，各种相牛、养牛、医牛的书占畜牧兽医专著总数的50%以上。这是因为明清时期","o":["政府强化了军事资源控制","土地兼并进一步加剧","政治相对稳定促进了经济发展","游牧文明与农耕文明交融加强"],"a":2,"k":"明清经济","e":"明清社会相对稳定、农耕经济繁荣，牛作为主要耕畜需求大增，相关著述增多，故选C。马匹需求下降与大规模战争减少有关。","id":"sd2024-4","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":5,"m":"（表）1846—1905年英国建筑师在上海、汉口、天津、北京的分布：1846—1860年上海14人次、汉口3人次，天津、北京为0；1861—1875年上海120、汉口19；1876—1890年上海193、汉口10、天津2；1891—1905年上海353、汉口20、天津67、北京14。","q":"这体现了","o":["晚清外交的不断退让","英国势力范围的扩展","列强侵略方式的转变","中西文化交流的深入"],"a":3,"k":"近代中西交流","e":"英国建筑师由中国沿海租界逐步进入天津、北京，参与建筑活动，反映西方建筑技术与文化在中国的传播和中西文化交流深入，故选D。","id":"sd2024-5","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":6,"q":"1926年1月，吴玉章在广州国民党二大期间说：民国元年的革命虽然成功，但所主张的不过是十八世纪法国式的革命，“拿百年前的旧方法，应付现在的新环境，当然是走不通的”。他强调的是","o":["工农群众的革命主力军作用","创新革命理论的紧迫性","需要吸取法国大革命的教训","推进国民革命的必要性"],"a":0,"k":"国民革命","e":"吴玉章认为旧式资产阶级革命方法已不适用，须依靠新的革命力量，强调工农群众是革命主力军，故选A。","id":"sd2024-6","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":7,"q":"新民主主义革命时期，中国共产党领导创办了4500余种报刊，命名关键词随历史时期变化。“红旗”“红色”“工人”“青年”等成为报刊命名高频用词的时期，中国共产党","o":["确定了民主革命纲领","形成了工农武装割据思想","制定了全面抗战路线","提出工作重心向城市转移"],"a":0,"k":"建党初期","e":"“工人”“青年”“红旗”是建党和大革命时期报刊的常见命名，此时中共二大制定了反帝反封建的民主革命纲领，故选A。","id":"sd2024-7","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":8,"q":"1979年中国科学院将办院方针概括为“侧重基础、侧重提高，为国民经济和国防建设服务”；1984年提出“大力加强应用研究，积极而有选择地参加发展工作，继续重视基础研究”。办院方针的调整旨在","o":["服务国家经济建设大局","提升自主创新能力","促进科学技术人才流动","贯彻“科教兴国”战略"],"a":0,"k":"改革开放与科技","e":"十一届三中全会后全党工作重心转向经济建设，科研方针强调应用与为经济建设服务，故选A。“科教兴国”1995年提出。","id":"sd2024-8","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":9,"q":"20世纪80年代，邓小平多次表示，世界总人口约四分之一分布在苏联、西欧、北美、日本等地，“很难说这十一二亿人口的继续发展能够建筑在三十多亿人口的继续贫困的基础上”。中国外交主张中与这种认识相契合的是","o":["结伴而不结盟","改善南北关系","推进大国协调合作","与周边国家共同发展"],"a":1,"k":"新时期外交","e":"邓小平所谈是南北发展差距问题，中国主张改善南北关系、推动建立国际经济新秩序，故选B。","id":"sd2024-9","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":10,"m":"（图）左为古埃及国王献给太阳神庙的大白陶罐，罐上短语“对抗并彻底击败北方之年”为奉献陶罐那一年的名称；右为19世纪北美印第安人达科他族首领水牛皮袍上的年表片段，以“哮喘咳嗽年”“流星年”“和平年”等命名年份。","q":"据此可知","o":["文明交流推动社会进步","采用事件纪年具有普遍性","人类社会经历了相同的发展阶段","年名研究是了解历史的一种途径"],"a":3,"k":"古代文明","e":"两地都以重大事件命名年份，这些年名保存了当时的战争、疫病、自然现象等信息，说明年名研究是了解历史的途径，故选D。","id":"sd2024-10","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":11,"q":"13世纪以前，西欧行会具有明显开放性，学徒、帮工不论出身，合乎资格即可入会；13世纪以后，掌握资本和生产的富人控制行会，贫寒学徒帮工入会门槛提高，行会成员逐渐成为世袭身份。这反映出","o":["技术革新速度加快","市场竞争日益加剧","城市管理体制逐步完善","王权对城市的控制加强"],"a":1,"k":"中世纪城市","e":"行会由开放走向封闭世袭，是商品经济发展、市场竞争加剧、富裕行东垄断行业的结果，故选B。","id":"sd2024-11","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":12,"q":"在某些意义上，空想社会主义者是启蒙思想家的继承者，因为他们都相信犯罪和贪婪是罪恶环境的产物，也相信社会将趋于完美。但相比之下，空想社会主义者更为“激进”，这是因为他们把关注的重心转向了","o":["经济规律","理想社会","社会正义","阶级斗争"],"a":2,"k":"空想社会主义","e":"空想社会主义者继承启蒙理性，但更激烈地批判资本主义私有制造成的贫富对立，关注社会正义与平等，故选C。","id":"sd2024-12","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":14,"m":"（表）1935—1950年美国对外投资（亿美元）：私人投资135→190，政府投资101→354。","q":"这两种投资的结构性变化反映了美国","o":["恢复经济发展的努力","放松了对拉美的控制","跨国公司的迅速发展","国家安全战略的调整"],"a":3,"k":"二战后美国","e":"政府投资大幅超过私人投资，主要用于战后援助、军事与战略部署，反映冷战背景下国家安全战略的调整，故选D。","id":"sd2024-14","src":"山东","year":2024,"paper":"2024年山东等级考"},{"no":1,"q":"考古人员在河南郑州二里岗对某一时期墓葬群进行发掘，出土了石镰、石轮、陶壶、陶盘、铜剑、铜镜、铁锄、铁锸、玉环、玛瑙珠等器物。据此可知，该时期","o":["人类从迁徙转向定居","出现了农业和畜牧业分工","农业生产工具有了质的突破","渔猎采集是获得食物的主要方式"],"a":2,"k":"春秋战国经济","e":"铁锄、铁锸等铁制农具与铜器共存，说明铁器已用于农业生产，农业生产工具出现质的突破，故选C。定居和农牧分工早于此时。","id":"sd2025-1","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":2,"m":"（图）魏晋时期学术文化地理分布示意图：学术文化中心密集分布于黄河中下游，江南、河西等地亦有分布。","q":"这一分布格局反映出","o":["民族交融推动思想创新","传统儒学受到冲击","经济繁荣促进学术发展","文化重心向南转移"],"a":1,"k":"魏晋思想文化","e":"魏晋时期玄学兴起、佛教道教传播，儒学正统地位受到冲击，学术文化呈现多元分布，故选B。文化重心南移完成于南宋。","id":"sd2025-2","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":3,"q":"唐朝先后实行租庸调制和两税法，北宋王安石变法推行方田均税法和募役法，明清相继实行一条鞭法和摊丁入亩等赋役制度。封建统治者调整赋役制度的相同出发点是","o":["调节社会矛盾","维护小农经济","放松对农民的人身控制","提高国家财政收入"],"a":0,"k":"古代赋役制度","e":"各代赋役改革多因旧制弊端丛生、财政困难、社会矛盾尖锐而发，调整的直接出发点是缓和社会矛盾、稳定统治，故选A。","id":"sd2025-3","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":4,"q":"据《文献通考》记载，宋徽宗宣和末年有节度使60人，其中亲王、皇子26人，宗室11人，前执政2人，大将4人，外戚10人，宦官7人。这表明北宋","o":["利用宗室贵戚节制地方","对地方权力分配作了调整","权力分割影响了行政效率","实现了统兵权与调兵权分离"],"a":1,"k":"宋代集权","e":"节度使多授宗室、外戚、宦官等虚衔，实权被收回中央，反映宋廷对地方权力分配的调整，故选B。","id":"sd2025-4","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":5,"m":"（表）明朝在广西、浙江、山东、陕西所设里的数量：甲6400里、每县平均61.5；乙3597里、31.0；丙10899里、143.4；丁1183里、12.1。","q":"其中，浙江是","o":["甲","乙","丙","丁"],"a":2,"k":"明代里甲制","e":"浙江人口稠密、经济发达，设里数量与每县平均数均最高，故为丙，选C。","id":"sd2025-5","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":6,"q":"道光朝以前，清朝统治者在扶植各地宗族的同时加以适当限制。自道光朝开始，统治者越来越重视宗族势力，逐步把一部分基层行政权力交给宗族。这一调整的目的是","o":["化解地方统治危机","抵制西方文化渗透","分化州县行政权力","改革社会教化方式"],"a":0,"k":"清代基层治理","e":"道光朝社会矛盾激化、财政困窘，清廷借助宗族力量办理地方事务，意在化解统治危机，故选A。","id":"sd2025-6","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":7,"q":"1897—1898年梁启超任长沙时务学堂总教习时宣扬民权，认为“六经”中含有民权思想。湖南士绅叶德辉批驳：“民有权，上无权矣。欲附会‘六经’，‘六经’安有此说？”两者争论的实质是","o":["儒家经典是否具有现实价值","以西学解释中学是否可行","要不要进行政治制度变革","推行改良还是进行革命"],"a":2,"k":"维新变法","e":"梁启超借“六经”宣传民权，意在推动君主立宪；叶德辉维护君权、反对民权，争论实质是要不要变革封建政治制度，故选C。","id":"sd2025-7","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":8,"m":"（图）1895—1909年英国在华公司数占外国在华公司总数的比重变化：呈持续下降趋势。","q":"导致变化的原因是","o":["民族救亡运动的高涨","中国民族企业的发展","英国经济结构的调整","垄断资本主义的形成"],"a":3,"k":"列强侵华","e":"19世纪末20世纪初主要资本主义国家进入垄断阶段，美、日、德等国资本大量涌入中国，英国占比相对下降，故选D。","id":"sd2025-8","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":9,"m":"（表）新民主主义革命时期某红色报刊发刊词词汇摘编：警钟、号角、同胞、新的长城、团结、国家危亡、民族觉醒、新中华、奋斗、理想、民族独立、民权自由、民生幸福。","q":"据此可知，中国共产党在这一阶段的主要任务是","o":["发动国民革命","开展土地革命","进行全民族抗战","争取新民主主义革命胜利"],"a":2,"k":"抗日战争","e":"“国家危亡”“民族觉醒”“新的长城”“团结”等词集中出现，表明此时主要任务是动员全民族抗战，故选C。","id":"sd2025-9","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":10,"q":"1957年3月，毛泽东在中共全国宣传工作会议上说：“中国社会很久以来就处在大变动中间了。抗日战争时期是大变动，解放战争时期也是大变动。……现在的变动比过去的变动深刻得多。”“深刻得多”是指","o":["建立了人民民主主义的国家","废除了封建地主土地所有制","初步实现了社会主义工业化","社会发生了根本性制度变革"],"a":3,"k":"社会主义改造","e":"1956年底三大改造基本完成，社会主义基本制度在中国建立，实现了中国历史上最深刻的社会变革，故选D。","id":"sd2025-10","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":11,"q":"克里特文明时期一件石雕花瓶的浮雕描绘农民歌唱队祝颂大地之母的场景，领唱者是祭司，留着埃及式发式，举着来自埃及的手摇乐器。这反映出该时期克里特文明","o":["具有开放包容性","城邦政治活动活跃","农业生产技术有较高发展","在地中海文明中居中心地位"],"a":0,"k":"克里特文明","e":"克里特文明吸收埃及的发式、乐器等文化因素，体现其开放包容、与周边文明交流，故选A。","id":"sd2025-11","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":12,"q":"1188年马格德堡市编纂的《马格德堡法》是中世纪德意志第一部城市习惯法汇编，包括商人法、继承法、婚姻法、刑法及法庭诉讼程序等内容。该法很快在德意志北部传播，许多城市把它作为自己的法律。这表明该地区","o":["城市自治运动不断发展","王权和城市建立了同盟","形成了统一的法律体系","封君封臣关系走向瓦解"],"a":0,"k":"中世纪城市自治","e":"城市自行编纂习惯法并被众多城市采用，是城市争取自治、管理自身事务的体现，故选A。","id":"sd2025-12","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":13,"q":"1508—1511年，拉斐尔在梵蒂冈宫签字厅为罗马教皇创作《雅典学院》，描绘以柏拉图、亚里士多德为中心的人物群像；对面墙上是其另一幅壁画《圣礼论辩》，描绘各时代著名神学家论辩圣礼的场景。这反映了","o":["不同文化之间的借鉴与互补","历史发展的渐进与复杂","各种艺术形式的融合与共生","新旧思想的冲突与斗争"],"a":1,"k":"文艺复兴","e":"同一厅堂并置古典哲学与基督教神学，体现文艺复兴时期人文主义与宗教传统并存、新旧交替的渐进与复杂，故选B。","id":"sd2025-13","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":14,"q":"1848年7月，普鲁士国民议会的资产阶级代表提出废除封建义务的法案。马克思评论说，他们要无偿废除或通过赎买废除的“领主权”“饲养税”“徭役”等，“在我们听到过法国革命破坏了封建制度、听到过拿破仑法典的两只文明的耳朵听来”是多么荒谬绝伦。马克思意在揭示","o":["无产阶级革命的必然性","德国经济落后的根源","法国大革命对欧洲的意义","德国资产阶级革命的保守性"],"a":3,"k":"德国1848年革命","e":"马克思讽刺德国资产阶级不敢像法国那样彻底废除封建义务，反而以赎买方式妥协，揭示其革命的保守性，故选D。","id":"sd2025-14","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":15,"q":"1973年，历史学家阿尔诺·彼得斯公布一幅新世界地图，声称用“等积”投影代替放大欧洲面积、缩小“第三世界”面积的墨卡托投影，该地图被联合国教科文组织等采用，全球发行超过8000万份。这反映出","o":["欧洲中心论被取代","地图表达具有政治性","冷战局势趋于缓和","联合国影响力的扩大"],"a":1,"k":"地图与历史认识","e":"地图投影的选择影响对世界各地区的呈现，彼得斯地图挑战欧洲中心主义，说明地图表达具有政治性，故选B。","id":"sd2025-15","src":"山东","year":2025,"paper":"2025年山东等级考"},{"no":1,"q":"夏商时期，中原王朝逐渐兴起“同衣服”制度，要求人们穿戴与身份相符的服饰；西周时期，该制度在衣服材质、样式、色彩、配饰等方面的规定更加严格。这反映了夏商西周时期","o":["私有制出现","内外服制巩固","纺织业发展","等级观念加强"],"a":3,"k":"礼乐制度","e":"服饰按身份等级作出严格规定，是礼制的外在表现，反映等级观念不断加强，故选D。","id":"sd2026-1","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":2,"q":"战国至秦代，尚武习战之风盛行，“民闻战而相贺”；两汉文风渐盛，但士人不轻视武事且多文武兼通；南北朝轻武之风在士族中隐约形成，有些武人子弟甚至“讳称将门”。这一变化的原因是","o":["选官制度调整","奢靡之风日盛","社会趋于稳定","民族交融加深"],"a":0,"k":"选官制度","e":"战国军功爵制崇尚战功，两汉察举重德行经术，魏晋南北朝九品中正制重门第清谈，选官标准变化导致尚武风气转变，故选A。","id":"sd2026-2","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":3,"q":"与秦汉田租征缴以九月为限不同，唐前期沿袭南朝田租交赋以十二月为限的政策，并规定“若无粟之乡，输稻麦，随熟即输”。该做法表明","o":["土地兼并日益加剧","高产作物不断推广","江南地区得到开发","天文历法取得进步"],"a":2,"k":"江南开发","e":"唐廷按南方稻麦成熟时间征收、允许输稻麦，说明江南农业生产地位上升、江南得到进一步开发，故选C。","id":"sd2026-3","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":4,"m":"《宋史》载：开宝六年（973），宋太祖驾临宰相赵普宅邸，撞见赵普收到吴越王送来的书信及十瓶礼物，打开发现全是瓜子金。赵普惶恐谢罪，称尚未看信。太祖叹曰：“受之无妨，彼谓国家事皆由汝书生尔！”","q":"这件事促使宋太祖采取的针对性措施是","o":["调整中央权力结构","打击地方割据势力","加强国家财政监管","改革官员考核制度"],"a":0,"k":"宋代加强集权","e":"太祖感叹“国家事皆由汝书生”，遂分割相权，设参知政事、枢密使、三司使，形成二府三司体制，故选A。","id":"sd2026-4","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":5,"q":"明末清初思想家傅山批评士人“只在注脚中讨分晓”，主张对诸子经典进行阐释发挥，甚至有意曲解原文，如将《庄子》“无为”分读，认为“无”指君主不以天下奉己，“为”指君主应以己奉天下。傅山意在","o":["创新教化方式","丰富理学思想","推动士人转变治学风气","打造批判现实的思想武器"],"a":3,"k":"明清进步思想","e":"傅山反对士人死守注疏，借阐释诸子、有意曲解“无为”来发挥己意，把“无”解为君主不以天下奉己、“为”为君主应以己奉天下，实则以传统思想为武器批判君主专制，故选D。“转变治学风气”只触及表层。","id":"sd2026-5","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":6,"m":"（表）近代前期某一历史文献中的社会经济主张：兴市镇公司，立官严正，以司工商水陆关税；禁酒及一切生熟黄烟鸦片，绝其栽植之源；除九流，惰民不务正业者，准父兄乡老擒送。","q":"它体现的是","o":["魏源的“师夷长技以制夷”思想","洪仁玕的社会改革思想","张之洞的“自强”“求富”思想","康有为的维新变法思想"],"a":1,"k":"《资政新篇》","e":"设公司、立官管理工商关税、禁鸦片、整顿社会风气，符合洪仁玕《资政新篇》的社会改革方案，故选B。","id":"sd2026-6","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":7,"q":"1886年《通商约章类纂》由北洋官书局刊印，将各条约内容按吏、户、礼、兵、刑、工六类重新排纂。1898年清政府将该书在全国推广，以备地方官吏参考。这反映出晚清中国","o":["建立起近代外交制度","自觉融入国际社会","外交官员专业化程度提高","地方涉外事务日趋繁杂"],"a":3,"k":"晚清外交","e":"条约汇编按六部分类并下发地方官吏参考，说明地方涉外事务日益增多、繁杂，需要通晓条约，故选D。","id":"sd2026-7","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":8,"m":"（图）1901—1921年在海关登记的中国轮船数量统计：1901—1911年增长缓慢，1912年后呈明显上升趋势。","q":"与1901—1911年相比，1912年后增长趋势出现明显变化，其原因是","o":["国内政治局势稳定","政府收回了航运主权","企业经营环境得到改善","民族工业摆脱了西方控制"],"a":2,"k":"民族工业短暂春天","e":"辛亥革命推翻清王朝，南京临时政府鼓励发展实业，一战期间列强放松侵略，企业经营环境改善，航运业快速发展，故选C。","id":"sd2026-8","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":9,"q":"1923—1924年，清华学校先后对三批学生的职业兴趣进行调查。结果显示，学生对“公司经理”“社会改革者”“工程师”“农家”“教员”等职业兴趣很高，而对“银行家”“官吏”等兴趣不大。这反映出青年学生","o":["以追求个性自我作为择业原则","投身社会改造运动的热情高涨","致力于资产阶级民主政治改革","与工农运动结合的自觉性提高"],"a":1,"k":"五四后的思想","e":"学生向往社会改革者、工程师、农家、教员等职业而冷落官吏、银行家，反映其改造社会、服务民众的理想，故选B。","id":"sd2026-9","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":10,"m":"（图）1944年晋绥地区政府编印的《冬学识字课本》第二十七课，课文内容涉及记账、写契约、写路条等日常生产生活用字。","q":"编写本课的目的是","o":["推动减租减息运动开展","整顿根据地的金融秩序","提高民众抗日生产的积极性","进行社会主义合作化实践"],"a":2,"k":"抗日根据地建设","e":"1944年根据地开展大生产运动，冬学教授记账、契约等实用字，直接服务于生产和生活，提高民众抗日生产积极性，故选C。","id":"sd2026-10","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":11,"q":"1978年之前，我国报纸的经济新闻报道集中在工业学大庆、农业学大寨、增产丰收等方面。十一届三中全会后，许多报纸开设市场专栏，辟有“新橱窗”“名产录”“消费者反馈”“经营之道”“商品知识”“国际贸易”等专题。这种变化表明我国","o":["确立了现代企业制度","经济体制改革逐步推进","建立了社会主义市场经济体制","全方位对外开放格局形成"],"a":1,"k":"改革开放","e":"报道从生产典型转向市场、消费、经营、外贸，反映经济体制改革逐步推进、商品经济活跃，故选B。现代企业制度1990年代才提出。","id":"sd2026-11","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":12,"q":"雄辩术在古罗马社会政治生活中发挥重要作用。共和国时期，雄辩术主要讨论社会现实问题；帝国早期，脱离现实的虚构话题也成为讨论内容；帝国后期，雄辩术流于空泛，一味追求词汇丰富和形式华丽。这一变化的原因是","o":["法律体系趋于完备","政治体制发生转变","社会矛盾逐渐缓和","奴隶制度日渐稳固"],"a":1,"k":"罗马政治","e":"由共和制到帝制，政治参与和言论空间萎缩，雄辩术由议政工具沦为辞藻表演，根源是政治体制转变，故选B。","id":"sd2026-12","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":13,"m":"（图）13世纪末人口超过1万的欧洲城市分布示意图：意大利半岛中北部城市密集，佛兰德地区、莱茵河流域较多，英格兰、伊比利亚半岛较少。","q":"这表明当时欧洲","o":["工商业经济发展不平衡","商业贸易中心发生转移","庄园经济解体速度加快","王权对城市的控制加强"],"a":0,"k":"中世纪城市","e":"城市集中于意大利、尼德兰等工商业发达地区，分布不均反映各地工商业经济发展不平衡，故选A。","id":"sd2026-13","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":14,"m":"（图）1898年美国漫画家查尔斯·内兰的政治漫画：山姆大叔与德国、日本等国的形象围绕中国地图，争夺在华利益。","q":"该漫画的创作背景是","o":["美、德崛起为新的强权国家","美国确立了争夺世界领导权的目标","商品输出成为列强殖民掠夺的主要方式","美德矛盾成为帝国主义国家间的主要矛盾"],"a":0,"k":"甲午战后的瓜分狂潮","e":"19世纪末美国、德国经济迅速崛起，参与瓜分中国，漫画反映新兴强国要求重新分割世界，故选A。","id":"sd2026-14","src":"山东","year":2026,"paper":"2026年山东等级考"},{"no":15,"m":"（图）1960—1990年英国出口贸易总额中分地区占比：西欧占比持续上升，北美、英联邦等其他地区占比下降。","q":"这反映出","o":["第三世界崛起","欧美关系日趋恶化","区域一体化程度加强","世界殖民体系走向瓦解"],"a":2,"k":"欧洲一体化","e":"英国出口日益集中于西欧，与欧共体建立、欧洲经济一体化加深密切相关，故选C。","id":"sd2026-15","src":"山东","year":2026,"paper":"2026年山东等级考"},{"book":"纲要上","lesson":"第1课 中华文明的起源与早期国家","k":"中华文明起源","q":"考古发现，中华大地上的新石器时代文化遗存星罗棋布，黄河流域有仰韶、龙山，长江流域有河姆渡、良渚，辽河流域有红山。这可以用来说明中华文明","o":["起源于黄河流域并向外扩展","具有多元一体的特征","始终以农耕经济为基础","早于世界其他文明"],"a":1,"e":"多地文化遗存并存体现“多元”，各区域文化相互交流融合、最终形成以中原为核心的整体，体现“一体”，故选B。","id":"tb-155","src":"教材"},{"book":"纲要上","lesson":"第1课 中华文明的起源与早期国家","k":"早期国家","q":"商朝实行内外服制，商王直接控制内服王畿地区，外服则通过方国首领间接控制。这一制度","o":["尚未形成中央集权的国家形态","实现了中央对地方的垂直管理","以血缘关系为唯一纽带","确立了封建土地私有制"],"a":0,"e":"内服与外服并存、方国具有较大独立性，说明商朝尚未形成中央集权，故选A。垂直管理与郡县制对应，封建土地私有制确立于战国。","id":"tb-156","src":"教材"},{"book":"纲要上","lesson":"第2课 诸侯纷争与变法运动","k":"商鞅变法","q":"商鞅在秦国推行“废井田，开阡陌”“奖励耕织”“奖励军功”“推行县制”。这些措施的共同作用是","o":["确立了土地私有制","确立了儒家思想的统治地位","实现了全国统一","打击了旧贵族势力，增强了秦国国力"],"a":3,"e":"废井田、军功爵、县制都削弱了旧贵族特权，奖励耕织增强经济实力，使秦国逐渐强盛，为统一奠定基础，故选D。","id":"tb-157","src":"教材"},{"book":"纲要上","lesson":"第3课 秦统一多民族封建国家的建立","k":"郡县制","q":"秦朝在全国推行郡县制，郡县长官由中央直接任免、不得世袭。与分封制相比，郡县制最本质的不同是","o":["地方官员由皇帝直接任免","有利于加强对地方的控制","形成了中央垂直管理地方的体系","避免了地方割据"],"a":2,"e":"郡县制下中央直接任免地方官，形成中央垂直管理地方的体系，是官僚政治取代贵族政治的标志，故选C。垂直管理是制度表现，加强控制、避免割据是其作用。","id":"tb-158","src":"教材"},{"book":"纲要上","lesson":"第4课 西汉与东汉","k":"汉武帝大一统","q":"汉武帝颁布“推恩令”，让诸侯王将封地分给子弟；同时设立刺史，巡视监察地方。这些措施","o":["彻底消除了王国问题","加强了中央对地方的控制","确立了三省六部制度","导致地方权力膨胀"],"a":1,"e":"推恩令分割王国势力、刺史监察地方，都有利于加强中央集权，故选B。“彻底”表述绝对。","id":"tb-159","src":"教材"},{"book":"纲要上","lesson":"第5课 三国两晋南北朝的政权更迭与民族交融","k":"孝文帝改革","q":"北魏孝文帝迁都洛阳，改鲜卑姓为汉姓，说汉话、穿汉服、与汉族通婚。这些改革","o":["加速了北魏的封建化与民族交融","导致北魏迅速统一全国","消除了南北文化差异","恢复了分封制度"],"a":0,"e":"孝文帝改革推动鲜卑族接受中原农耕文明与制度，加速封建化和民族交融，故选A。","id":"tb-160","src":"教材"},{"book":"纲要上","lesson":"第7课 隋唐制度的变化与创新","k":"三省六部制","q":"唐朝中央设中书省、门下省、尚书省，分别负责草拟、审议和执行诏令，尚书省下设六部。这一制度","o":["使相权完全被废除","使地方权力扩大","标志着科举制的创立","提高了行政效率，加强了皇权"],"a":3,"e":"三省分工合作、相互牵制，既提高效率又分割相权、加强皇权，故选D。明太祖废丞相。","id":"tb-161","src":"教材"},{"book":"纲要上","lesson":"第7课 隋唐制度的变化与创新","k":"科举制","q":"隋唐创立并完善科举制，以考试选拔官员，打破世家大族对官场的垄断。科举制","o":["以门第为选官主要标准","使地方割据势力增强","扩大了统治基础，提高了官员文化素质","废除了中央集权制度"],"a":2,"e":"科举以才学取人，向社会开放，扩大统治基础、提高官员素质，故选C。九品中正制以门第为标准。","id":"tb-162","src":"教材"},{"book":"纲要上","lesson":"第7课 隋唐制度的变化与创新","k":"两税法","q":"唐德宗时推行两税法，“唯以资产为宗，不以丁身为本”，一年分夏、秋两次征税。这一改革","o":["以人丁为主要征税标准","放松了对农民的人身控制","废除了土地私有制","加重了无地农民的负担"],"a":1,"e":"两税法按资产征税、简化税目，改变了以人丁为主的赋税制度，放松人身控制，故选B。","id":"tb-163","src":"教材"},{"book":"纲要上","lesson":"第9课 两宋的政治和军事","k":"宋代集权","q":"北宋设立参知政事、枢密使、三司使，分掌行政、军政、财政；地方设转运使，将财赋收归中央。这些措施","o":["强化了中央集权，但也造成冗官冗费","彻底解决了边患问题","扩大了地方自主权","废除了科举制度"],"a":0,"e":"分化事权、收精兵、制钱谷，强化中央集权，但机构重叠、官员冗滥，形成冗官冗费，故选A。","id":"tb-164","src":"教材"},{"book":"纲要上","lesson":"第10课 辽夏金元的统治","k":"行省制","q":"元朝在地方设行中书省，行省官员由中央任命，掌管地方军政事务，但重大事务须报请中央。行省制","o":["使地方完全脱离中央控制","恢复了西周分封制","标志着内阁制度形成","是中国省制的开端，加强了中央集权"],"a":3,"e":"行省作为中书省派出机构，代表中央治理地方，既加强中央集权又便利地方管理，是省制开端，故选D。","id":"tb-165","src":"教材"},{"book":"纲要上","lesson":"第12课 从明朝建立到清军入关","k":"内阁","q":"明成祖时设立内阁，内阁大学士协助皇帝处理政务，但阁臣的票拟须经皇帝批红才能生效。这表明内阁","o":["是法定的中央行政机构","掌握了最高决策权","是君主专制强化的产物","取代了六部"],"a":2,"e":"内阁始终不是法定行政机构，只是皇帝的内侍顾问机构，其权力来自皇帝信任，是君主专制强化的产物，故选C。","id":"tb-166","src":"教材"},{"book":"纲要上","lesson":"第13课 清朝前中期的鼎盛与危机","k":"军机处","q":"清朝雍正年间设立军机处，军机大臣由皇帝钦定，只能秉承皇帝旨意拟写谕旨，机构简单、办事迅速。军机处的设立","o":["削弱了皇帝的权力","使君主专制达到顶峰","标志着内阁制的完善","扩大了地方权力"],"a":1,"e":"军机处完全听命于皇帝、无独立决策权，使君主专制空前强化，故选B。","id":"tb-167","src":"教材"},{"book":"纲要上","lesson":"第14课 明至清中叶的经济与文化","k":"一条鞭法","q":"明后期实行一条鞭法，把田赋、徭役和杂税合并，折成银两征收；清雍正时推行摊丁入亩，将丁银摊入田赋。这些改革","o":["促进了白银货币化和人身解放","加重了农民的人身依附","恢复了实物征税","抑制了商品经济发展"],"a":0,"e":"赋役折银推动白银货币化，摊丁入亩废除人头税，放松人身控制，促进商品经济和人口流动，故选A。","id":"tb-168","src":"教材"},{"book":"纲要上","lesson":"第15课 两次鸦片战争","k":"南京条约","q":"1842年《南京条约》规定割香港岛、赔款2100万银元、开放五口通商、协定关税。其中对中国主权损害最严重的是","o":["割让香港岛","开放五口通商","赔款","协定关税"],"a":3,"e":"协定关税使中国丧失关税自主权，便利列强商品倾销，对经济主权的破坏最深远，故选D。","id":"tb-169","src":"教材"},{"book":"纲要上","lesson":"第16课 国家出路的探索与列强侵略的加剧","k":"洋务运动","q":"洋务派创办江南机器制造总局、福州船政局、轮船招商局等企业，开办新式学堂、派遣留学生。洋务运动","o":["使中国走上了富强道路","改变了封建制度","是中国近代化的开端","实现了民族独立"],"a":2,"e":"洋务运动引进西方机器与技术，创办近代工业、新式教育和海军，开启中国近代化，但未改变封建制度，故选C。","id":"tb-170","src":"教材"},{"book":"纲要上","lesson":"第16课 国家出路的探索与列强侵略的加剧","k":"甲午中日战争","q":"1895年《马关条约》规定割辽东半岛、台湾全岛及附属岛屿、澎湖列岛给日本，赔款二亿两白银，开放沙市、重庆、苏州、杭州为商埠，允许日本在通商口岸投资设厂。其中最反映列强侵略方式转变的是","o":["割地","允许投资设厂","赔款","开放商埠"],"a":1,"e":"允许日本在华设厂，标志列强侵华由商品输出为主转向资本输出为主，故选B。","id":"tb-171","src":"教材"},{"book":"纲要上","lesson":"第18课 辛亥革命","k":"辛亥革命","q":"1912年《中华民国临时约法》规定“中华民国之主权属于国民全体”，确立三权分立和责任内阁制。该约法","o":["具有反封建专制的进步意义","是中国第一部社会主义宪法","确立了君主立宪制","彻底完成了反帝反封建任务"],"a":0,"e":"临时约法否定君主专制、确立共和政体与主权在民，具有反封建专制的进步意义，故选A。","id":"tb-172","src":"教材"},{"book":"纲要上","lesson":"第20课 五四运动与中国共产党的诞生","k":"五四运动","q":"1919年五四运动爆发，学生提出“外争主权，内除国贼”，6月后运动中心由北京转移到上海，工人阶级登上政治舞台。五四运动","o":["是旧民主主义革命的顶峰","推翻了北洋军阀统治","完成了反帝反封建任务","标志着新民主主义革命的开端"],"a":3,"e":"工人阶级成为运动主力，促进马克思主义传播和中共成立，标志新民主主义革命开端，故选D。","id":"tb-173","src":"教材"},{"book":"纲要上","lesson":"第21课 南京国民政府的统治和中国共产党开辟革命新道路","k":"井冈山道路","q":"1927年秋收起义受挫后，毛泽东率部转向农村，创建井冈山革命根据地，提出“工农武装割据”思想。这一道路","o":["照搬俄国城市中心暴动模式","放弃了武装斗争","是马克思主义与中国实际相结合的产物","以工人阶级为唯一力量"],"a":2,"e":"农村包围城市、武装夺取政权，是把马克思主义基本原理同中国具体实际相结合的产物，故选C。","id":"tb-174","src":"教材"},{"book":"纲要上","lesson":"第21课 南京国民政府的统治和中国共产党开辟革命新道路","k":"遵义会议","q":"1935年1月遵义会议集中解决军事和组织问题，肯定了毛泽东的正确军事主张，取消了博古、李德的军事指挥权。这次会议","o":["标志着中国共产党的诞生","是党的历史上生死攸关的转折点","确立了毛泽东思想为指导思想","实现了国共合作"],"a":1,"e":"遵义会议在危急关头挽救了党和红军，确立以毛泽东为代表的正确领导，是生死攸关的转折点，故选B。","id":"tb-175","src":"教材"},{"book":"纲要上","lesson":"第22课 从局部抗战到全国抗战","k":"抗日民族统一战线","q":"1937年9月，国民党公布中共中央提交的国共合作宣言，抗日民族统一战线正式建立。其形成的根本原因是","o":["中日民族矛盾上升为主要矛盾","国共两党阶级矛盾消失","美国政府的调解","共产国际的指示"],"a":0,"e":"日本全面侵华使中日民族矛盾成为中国社会主要矛盾，国共两党以民族大义为重实现合作，故选A。","id":"tb-176","src":"教材"},{"book":"纲要上","lesson":"第23课 全民族浴血奋战与抗日战争的胜利","k":"抗战胜利","q":"抗日战争是近代以来中国抗击外敌入侵第一次取得完全胜利的民族解放战争。其胜利的根本原因是","o":["美国投掷原子弹","苏联出兵东北","日本国内反战","以国共合作为基础的抗日民族统一战线"],"a":3,"e":"全民族抗战、统一战线凝聚力量是胜利的根本原因，外部因素起加速作用，故选D。","id":"tb-177","src":"教材"},{"book":"纲要上","lesson":"第24课 人民解放战争","k":"解放战争","q":"1947年，刘邓大军挺进大别山；1948—1949年，人民解放军先后发动辽沈、淮海、平津三大战役。三大战役","o":["揭开战略反攻序幕","标志着新中国成立","基本摧毁国民党军队主力","完成了土地改革"],"a":2,"e":"三大战役共歼灭和改编国民党军队150多万人，基本摧毁其主力，为渡江战役奠定基础，故选C。挺进大别山揭开反攻序幕。","id":"tb-178","src":"教材"},{"book":"纲要上","lesson":"第25课 中华人民共和国成立和向社会主义的过渡","k":"三大改造","q":"1953—1956年，国家对农业、手工业和资本主义工商业进行社会主义改造，资本主义工商业实行公私合营。三大改造的完成","o":["实现了国家工业化","确立了社会主义基本制度","完成了土地改革","开始了改革开放"],"a":1,"e":"三大改造实现生产资料私有制向社会主义公有制的转变，社会主义基本制度在中国建立，故选B。","id":"tb-179","src":"教材"},{"book":"纲要上","lesson":"第25课 中华人民共和国成立和向社会主义的过渡","k":"一五计划","q":"“一五”计划（1953—1957）优先发展重工业，建成鞍山钢铁公司、长春第一汽车制造厂、沈阳机床厂等一批重要企业。这一计划","o":["开始改变我国工业落后面貌","使中国成为工业强国","以轻工业为主","完全依靠外国援助"],"a":0,"e":"一五计划超额完成，我国开始改变工业落后面貌，为工业化奠定初步基础，故选A。","id":"tb-180","src":"教材"},{"book":"纲要上","lesson":"第27课 中国特色社会主义的开创与发展","k":"家庭联产承包责任制","q":"1978年后，安徽凤阳小岗村等地实行包产到户、包干到户，随后在全国推广家庭联产承包责任制。这一制度","o":["改变了土地公有制性质","取消了农业税","实现了农业机械化","使农民获得经营自主权，提高了生产积极性"],"a":3,"e":"家庭联产承包责任制在坚持土地集体所有制前提下，赋予农民经营自主权，调动生产积极性，故选D。","id":"tb-181","src":"教材"},{"book":"纲要上","lesson":"第27课 中国特色社会主义的开创与发展","k":"经济特区","q":"1980年，深圳、珠海、汕头、厦门设立经济特区，实行特殊经济政策和管理体制。经济特区的作用是","o":["实行资本主义制度","取代了香港的贸易地位","成为对外开放的窗口和试验田","取消了计划经济"],"a":2,"e":"经济特区引进外资和先进技术，探索经济体制改革，是对外开放的窗口和试验田，故选C。","id":"tb-182","src":"教材"},{"book":"纲要上","lesson":"第29课 中国特色社会主义进入新时代","k":"一带一路","q":"2013年，中国提出共建“丝绸之路经济带”和“21世纪海上丝绸之路”倡议，倡导共商共建共享。这一倡议","o":["以意识形态划界","推动构建人类命运共同体","排斥发展中国家","只服务于中国自身利益"],"a":1,"e":"“一带一路”秉持共商共建共享原则，促进沿线国家互联互通，推动构建人类命运共同体，故选B。","id":"tb-183","src":"教材"},{"book":"纲要下","lesson":"第1课 文明的产生与早期发展","k":"古代文明特征","q":"古代西亚有《汉谟拉比法典》，古代埃及有金字塔和象形文字，古代印度有种姓制度和佛教，古代希腊有城邦民主政治。这说明古代文明","o":["具有多元特征","都起源于同一地区","发展水平完全一致","都以民主政治为核心"],"a":0,"e":"各地自然地理和历史条件不同，形成各具特色的文明，体现多元性，故选A。","id":"tb-184","src":"教材"},{"book":"纲要下","lesson":"第2课 古代世界的帝国与文明的交流","k":"亚历山大帝国","q":"亚历山大东征建立地跨欧亚非三洲的大帝国，希腊文化随之传播到东方，东方文化也影响希腊。这一现象被称为","o":["文艺复兴","罗马化","宗教改革","希腊化"],"a":3,"e":"亚历山大东征促进东西方文化交汇，形成“希腊化”时代，故选D。","id":"tb-185","src":"教材"},{"book":"纲要下","lesson":"第2课 古代世界的帝国与文明的交流","k":"罗马法","q":"罗马法从公民法发展到万民法，6世纪查士丁尼编纂《罗马民法大全》。罗马法","o":["仅适用于罗马公民","确立了君主立宪制","对后世欧洲法律影响深远","废除了奴隶制度"],"a":2,"e":"罗马法体系完备、原则影响深远，成为大陆法系的基础，故选C。","id":"tb-186","src":"教材"},{"book":"纲要下","lesson":"第3课 中古时期的欧洲","k":"封君封臣制","q":"中古西欧，封君将土地封赐给封臣，封臣宣誓效忠并为封君服兵役；各级封建主层层分封，形成等级制度。这一制度","o":["以血缘关系为唯一纽带","造成政治上分裂割据","使国王拥有绝对权力","确立了中央集权"],"a":1,"e":"封君封臣以土地为纽带、层层分封，国王只是名义上的最高封建主，导致分裂割据，故选B。","id":"tb-187","src":"教材"},{"book":"纲要下","lesson":"第4课 中古时期的亚洲","k":"阿拉伯帝国","q":"阿拉伯帝国时期，巴格达设有“智慧宫”，翻译保存大量希腊、波斯、印度典籍，阿拉伯数字、代数学传播到欧洲。阿拉伯人","o":["成为东西方文化交流的桥梁","发明了阿拉伯数字","统一了欧洲","阻止了文化传播"],"a":0,"e":"阿拉伯人翻译、保存并传播东西方文化成果，是东西方文化交流的桥梁，故选A。阿拉伯数字源于印度。","id":"tb-188","src":"教材"},{"book":"纲要下","lesson":"第5课 古代非洲与美洲","k":"美洲文明","q":"美洲的玛雅人培育玉米，阿兹特克人建立特诺奇蒂特兰城，印加人修筑纵贯安第斯的道路系统。这些文明","o":["与欧亚文明完全同步发展","都建立了中央集权帝国","都使用铁制工具","独立发展，具有自身特色"],"a":3,"e":"美洲文明在与欧亚大陆相对隔绝的环境中独立发展，形成独特文明，故选D。","id":"tb-189","src":"教材"},{"book":"纲要下","lesson":"第6课 全球航路的开辟","k":"新航路开辟","q":"1492年哥伦布到达美洲，1498年达·伽马到达印度，1519—1522年麦哲伦船队完成环球航行。这些航行","o":["证明地圆学说错误","由西班牙一国完成","使世界开始连为一个整体","开辟了欧亚陆上商路"],"a":2,"e":"新航路开辟打破各地相对隔绝状态，世界开始连为一体，故选C。麦哲伦航行证明地圆说。","id":"tb-190","src":"教材"},{"book":"纲要下","lesson":"第7课 全球联系的初步建立与世界格局的演变","k":"哥伦布大交换","q":"新航路开辟后，美洲的玉米、马铃薯、烟草传入欧亚，欧亚的小麦、马、牛传入美洲，同时天花等疾病造成美洲人口锐减。这一现象","o":["只对欧洲有利","促进了物种交流，也带来灾难","使美洲人口迅速增长","阻断了世界联系"],"a":1,"e":"物种大交换丰富各地物产、改变饮食结构，但疾病传播和殖民掠夺给美洲带来深重灾难，故选B。","id":"tb-191","src":"教材"},{"book":"纲要下","lesson":"第8课 欧洲的思想解放运动","k":"文艺复兴","q":"文艺复兴时期，彼特拉克提出“人学”对抗“神学”，达·芬奇、拉斐尔创作大量以人为中心的艺术作品。文艺复兴的核心是","o":["人文主义","理性主义","禁欲主义","重商主义"],"a":0,"e":"文艺复兴以人文主义为核心，肯定人的价值和尊严，反对神学束缚，故选A。理性主义是启蒙运动的核心。","id":"tb-192","src":"教材"},{"book":"纲要下","lesson":"第8课 欧洲的思想解放运动","k":"启蒙运动","q":"启蒙思想家伏尔泰倡导天赋人权，孟德斯鸠提出三权分立，卢梭主张主权在民和社会契约。启蒙运动","o":["宣扬君主专制","否定理性","主张教会至上","为资产阶级革命提供了思想武器"],"a":3,"e":"启蒙运动以理性批判专制和教会，提出民主、法治、分权等主张，为欧美资产阶级革命提供思想武器，故选D。","id":"tb-193","src":"教材"},{"book":"纲要下","lesson":"第9课 资产阶级革命与资本主义制度的确立","k":"英国君主立宪制","q":"1689年英国议会通过《权利法案》，限制国王立法、征税和维持常备军等权力，确立议会主权。此后英国逐渐形成","o":["君主专制","民主共和制","君主立宪制","联邦制"],"a":2,"e":"《权利法案》以法律形式限制王权、确立议会至上，英国逐步形成君主立宪制，故选C。","id":"tb-194","src":"教材"},{"book":"纲要下","lesson":"第9课 资产阶级革命与资本主义制度的确立","k":"1787年宪法","q":"美国1787年宪法确立联邦制、三权分立与制衡，同时保留奴隶制，未给予黑人和印第安人平等权利。这说明该宪法","o":["彻底废除了奴隶制","具有进步性和局限性","确立了君主立宪制","实现了人人平等"],"a":1,"e":"宪法确立共和联邦体制、分权制衡，具有进步性；但承认奴隶制、存在种族和性别歧视，具有局限性，故选B。","id":"tb-195","src":"教材"},{"book":"纲要下","lesson":"第10课 影响世界的工业革命","k":"工业革命","q":"18世纪60年代起，英国棉纺织业出现珍妮纺纱机、水力纺纱机，瓦特改良蒸汽机，随后铁路、汽船出现。工业革命","o":["首先发生在英国，以蒸汽机的广泛应用为标志","首先发生在法国","以电力为标志","未改变社会结构"],"a":0,"e":"工业革命始于英国棉纺织业，蒸汽机广泛应用使人类进入“蒸汽时代”，并引起社会结构变化，故选A。","id":"tb-196","src":"教材"},{"book":"纲要下","lesson":"第11课 马克思主义的诞生与传播","k":"马克思主义诞生","q":"1848年《共产党宣言》发表，阐明阶级斗争学说，宣告“全世界无产者，联合起来”。这标志着","o":["第一个无产阶级政权的建立","十月革命的胜利","空想社会主义的产生","马克思主义的诞生"],"a":3,"e":"《共产党宣言》第一次系统阐述科学社会主义基本原理，标志马克思主义诞生，故选D。","id":"tb-197","src":"教材"},{"book":"纲要下","lesson":"第12课 资本主义世界殖民体系的形成","k":"殖民体系","q":"19世纪末20世纪初，帝国主义国家掀起瓜分非洲的狂潮，亚洲大部分地区沦为殖民地或半殖民地，资本主义世界殖民体系最终形成。这一体系","o":["促进了殖民地经济的独立发展","消除了列强之间的矛盾","是列强压迫奴役亚非拉人民的产物","使世界市场消失"],"a":2,"e":"殖民体系是列强侵略扩张的结果，给亚非拉带来深重灾难，也激起民族解放运动，故选C。","id":"tb-198","src":"教材"},{"book":"纲要下","lesson":"第13课 亚非拉民族独立运动","k":"拉美独立","q":"19世纪初，玻利瓦尔、圣马丁领导西属拉美殖民地独立运动，海地于1804年独立。这些运动","o":["建立了社会主义政权","打击了西班牙、葡萄牙的殖民统治","完成了工业革命","实现了经济独立"],"a":1,"e":"拉美独立运动推翻西、葡殖民统治，建立一系列独立国家，但经济上仍受列强控制，故选B。","id":"tb-199","src":"教材"},{"book":"纲要下","lesson":"第14课 第一次世界大战与战后国际秩序","k":"一战","q":"1914年萨拉热窝事件成为一战的导火索，1918年一战以同盟国失败告终。一战的根本原因是","o":["帝国主义国家政治经济发展不平衡","萨拉热窝事件","民族主义情绪","军事技术落后"],"a":0,"e":"主要资本主义国家政治经济发展不平衡，要求重新瓜分世界，是战争的根本原因，故选A。","id":"tb-200","src":"教材"},{"book":"纲要下","lesson":"第15课 十月革命的胜利与苏联的社会主义实践","k":"十月革命","q":"1917年11月，列宁领导彼得格勒武装起义，推翻资产阶级临时政府，建立世界上第一个社会主义国家。十月革命","o":["建立了资产阶级共和国","保留了沙皇制度","未改变俄国社会性质","开辟了人类历史新纪元"],"a":3,"e":"十月革命建立无产阶级政权，打破资本主义一统天下，开辟人类历史新纪元，故选D。","id":"tb-201","src":"教材"},{"book":"纲要下","lesson":"第16课 亚非拉民族民主运动的高涨","k":"甘地","q":"20世纪二三十年代，甘地领导印度非暴力不合作运动，抵制英国殖民统治。这一运动","o":["以武装斗争为主要方式","实现了印度独立","增强了印度人民的民族意识","建立了社会主义制度"],"a":2,"e":"非暴力不合作运动动员广大民众参与反英斗争，增强民族自尊心和凝聚力，故选C。印度1947年独立。","id":"tb-202","src":"教材"},{"book":"纲要下","lesson":"第17课 第二次世界大战与战后国际秩序的形成","k":"二战","q":"1939年德国突袭波兰，二战全面爆发；1942年《联合国家宣言》签署，世界反法西斯同盟形成；1945年日本投降，二战结束。世界反法西斯战争胜利的根本原因是","o":["美国的经济援助","世界反法西斯同盟的建立","法西斯国家内部矛盾","军事技术的进步"],"a":1,"e":"反法西斯同盟团结各国力量，是战胜法西斯的根本保证，故选B。","id":"tb-203","src":"教材"},{"book":"纲要下","lesson":"第18课 冷战与国际格局的演变","k":"冷战","q":"1947年杜鲁门主义出台，1949年北约成立，1955年华约成立，美苏两极格局形成。冷战","o":["是美苏两大集团在政治、经济、军事等方面的全面对峙","以直接军事冲突为主要形式","使世界实现持久和平","结束了殖民体系"],"a":0,"e":"冷战是美苏及其盟国除直接战争外的全面对抗，包括政治、经济、军事、意识形态，故选A。","id":"tb-204","src":"教材"},{"book":"纲要下","lesson":"第19课 资本主义国家的新变化","k":"罗斯福新政","q":"1933年罗斯福就任美国总统，推行整顿金融、复兴工业、调整农业、以工代赈等措施。新政","o":["放弃了资本主义制度","消除了经济危机","建立了社会主义制度","开创了国家干预经济的新模式"],"a":3,"e":"新政加强国家对经济的干预和调控，开创国家垄断资本主义模式，故选D。","id":"tb-205","src":"教材"},{"book":"纲要下","lesson":"第20课 社会主义国家的发展与变化","k":"苏联改革","q":"1956年赫鲁晓夫作秘密报告批判斯大林个人崇拜，推行农业改革；1964年勃列日涅夫上台后重点发展重工业；1985年戈尔巴乔夫改革。这些改革","o":["都取得了彻底成功","使苏联迅速解体","未能从根本上突破斯大林模式","建立了市场经济"],"a":2,"e":"赫鲁晓夫、勃列日涅夫改革都未突破高度集中的计划经济体制，戈尔巴乔夫改革偏离社会主义方向，最终导致苏联解体，故选C。","id":"tb-206","src":"教材"},{"book":"纲要下","lesson":"第21课 世界殖民体系的瓦解与新兴国家的发展","k":"不结盟运动","q":"1961年，第一次不结盟国家和政府首脑会议在南斯拉夫贝尔格莱德举行，不结盟运动兴起。这一运动","o":["建立了军事同盟","标志着第三世界国家作为独立政治力量登上国际舞台","加入了华约","以反对殖民主义为唯一目标"],"a":1,"e":"不结盟运动奉行独立、自主、非集团原则，标志第三世界崛起，冲击两极格局，故选B。","id":"tb-207","src":"教材"},{"book":"纲要下","lesson":"第22课 世界多极化与经济全球化","k":"欧洲一体化","q":"1967年欧洲共同体成立，1993年欧洲联盟成立，1999年欧元问世。欧洲一体化","o":["促进了欧洲经济发展和国际地位提高","使欧洲成为统一的国家","导致了欧洲分裂","退出了世界市场"],"a":0,"e":"欧洲一体化降低内部贸易壁垒、促进经济合作，提升欧洲整体实力和国际影响力，故选A。","id":"tb-208","src":"教材"},{"book":"纲要下","lesson":"第23课 和平发展合作共赢的历史潮流","k":"经济全球化","q":"20世纪90年代以来，跨国公司迅速发展，世界贸易组织成立，区域经济集团化加快。经济全球化","o":["只对发达国家有利","消除了国家间差距","使各国经济完全一致","是不可逆转的历史趋势，也带来风险与挑战"],"a":3,"e":"全球化推动资源全球配置和经济增长，也加剧发展不平衡、带来金融风险等，是双刃剑，故选D。","id":"tb-209","src":"教材"},{"book":"选必1","lesson":"第1课 中国古代政治制度的形成与发展","k":"秦朝中央官制","q":"秦朝中央设丞相、太尉、御史大夫，三者互不统属，重大事务由朝议决定，最终由皇帝裁决。这一设计","o":["使丞相掌握最高决策权","标志着内阁制度建立","分割了相权，加强了皇权","削弱了皇帝权威"],"a":2,"e":"三公分掌行政、军事、监察，互不统属，重大事务经朝议由皇帝裁决，分割相权、加强皇权，故选C。","id":"tb-210","src":"教材"},{"book":"选必1","lesson":"第1课 中国古代政治制度的形成与发展","k":"汉代察举制","q":"汉代察举制由地方长官考察推荐孝子廉吏，经中央考核后任官。这一制度","o":["以考试成绩为唯一标准","注重品行，但推荐权掌握在地方官手中","完全杜绝了任人唯亲","使平民完全无法入仕"],"a":1,"e":"察举以孝廉等品德为标准，由地方长官推荐，易形成门生故吏关系，故选B。","id":"tb-211","src":"教材"},{"book":"选必1","lesson":"第2课 官员的选拔与管理","k":"九品中正制","q":"魏晋南北朝实行九品中正制，中正官依据家世、德行、才能评定人才等级，后期逐渐以家世为主要标准。这一变化","o":["形成了“上品无寒门，下品无势族”的局面","扩大了寒门子弟入仕途径","标志着科举制诞生","加强了中央对选官的控制"],"a":0,"e":"中正官多为世家大族把持，选官标准门第化，形成士族垄断政权的局面，故选A。科举制隋朝创立。","id":"tb-212","src":"教材"},{"book":"选必1","lesson":"第2课 官员的选拔与管理","k":"科举制","q":"宋代科举实行糊名、誊录，增加录取名额，殿试成为定制。这些做法","o":["使选官权完全下放地方","恢复了九品中正制","以门第为录取标准","促进了社会阶层流动，扩大了统治基础"],"a":3,"e":"糊名誊录保证考试公平，扩大录取使更多庶族地主子弟入仕，促进阶层流动，故选D。","id":"tb-213","src":"教材"},{"book":"选必1","lesson":"第1课 中国古代政治制度的形成与发展","k":"行省制","q":"元朝行省“掌国庶务，统郡县，镇边鄙”，行省官员由中央任命，重大事务必须“咨中书省”后执行。这表明行省制","o":["使地方获得完全自治","废除了郡县制","在加强中央集权的同时给予地方一定权力","导致地方割据"],"a":2,"e":"行省代表中央治理地方、重大事务报中央，既加强集权又提高地方治理效率，故选C。","id":"tb-214","src":"教材"},{"book":"选必1","lesson":"第4课 中国历代变法和改革","k":"王安石变法","q":"王安石推行青苗法、募役法、方田均税法、保甲法，旨在富国强兵。变法失败的重要原因之一是","o":["完全违背了宋太祖的祖制","用人不当、执行中加重百姓负担，触犯大官僚大地主利益","遭到皇帝坚决反对","没有涉及财政问题"],"a":1,"e":"新法在推行中用人不当、操之过急，部分措施加重百姓负担，又触犯既得利益集团，遭到强烈反对，故选B。","id":"tb-215","src":"教材"},{"book":"选必1","lesson":"第6课 西方的文官制度","k":"英国文官制度","q":"1855年英国颁布法令，规定文官须经考试择优录用；1870年又规定多数政府职位须公开竞争考试。这一制度","o":["提高了官员素质，保证了政府工作的稳定性","以党派关系作为录用标准","使官员随政党进退而更替","废除了议会制度"],"a":0,"e":"公开考试、择优录用、政治中立、职务常任，提高行政效率与稳定性，故选A。","id":"tb-216","src":"教材"},{"book":"选必1","lesson":"第6课 西方的文官制度","k":"美国文官制度","q":"1883年美国国会通过《彭德尔顿法》，确立文官考试录用、职务常任等原则。该法出台的直接背景是","o":["南北战争爆发","经济大危机","冷战开始","英国文官制度的影响和“政党分肥制”的弊端"],"a":3,"e":"“政党分肥制”导致腐败和效率低下，加之英国文官制度的示范，美国于1883年通过《彭德尔顿法》，故选D。","id":"tb-217","src":"教材"},{"book":"选必1","lesson":"第8课 中国古代的法治与教化","k":"唐律疏议","q":"《唐律疏议》是中国现存最早、最为完整的封建法典，它“德礼为政教之本，刑罚为政教之用”。这体现了中华法系","o":["以法治为唯一原则","完全照搬罗马法","礼法结合、德主刑辅的特点","废除了等级制度"],"a":2,"e":"唐律以儒家礼教为指导思想，礼法结合、德主刑辅，是中华法系的典型特征，故选C。","id":"tb-218","src":"教材"},{"book":"选必1","lesson":"第8课 中国古代的法治与教化","k":"乡约","q":"北宋《吕氏乡约》以“德业相劝、过失相规、礼俗相交、患难相恤”为宗旨，由乡民自愿遵守；明清乡约逐渐带有强制性，与法律合流。这一变化说明","o":["乡约始终是官方强制法律","乡约由民间教化逐渐纳入国家治理体系","乡约废除了宗族制度","乡约取代了国家法律"],"a":1,"e":"乡约从民间自愿教化发展为官方推行、与法律合流，反映基层治理中教化与法律结合，故选B。","id":"tb-219","src":"教材"},{"book":"选必1","lesson":"第11课 中国古代的民族关系与对外交往","k":"民族政策","q":"唐朝在边疆设羁縻府州，任用当地首领为都督、刺史，允许世袭；清朝在西南推行改土归流。二者的共同点是","o":["都加强了中央对边疆地区的管理","都取消了地方首领的权力","都实行民族歧视政策","都放弃了对边疆的控制"],"a":0,"e":"羁縻府州和改土归流都是中央加强对边疆民族地区管理的制度创新，故选A。","id":"tb-220","src":"教材"},{"book":"选必1","lesson":"第11课 中国古代的民族关系与对外交往","k":"朝贡体系","q":"古代中国以“天朝上国”自居，形成以朝贡礼制为核心的对外关系体系。这一体系","o":["以平等互利为基本原则","建立在条约体系之上","形成于鸦片战争之后","体现了以中国为中心的宗藩关系"],"a":3,"e":"朝贡体系以中国为中心、以礼制为纽带，周边国家称臣纳贡、中国给予回赐，是不平等的宗藩关系，故选D。","id":"tb-221","src":"教材"},{"book":"选必1","lesson":"第12课 近代西方民族国家与国际法的发展","k":"威斯特伐利亚体系","q":"1648年《威斯特伐利亚和约》确认国家主权、领土完整和独立平等原则，奠定了近代国际法的基础。这一和约","o":["确立了教皇的至高权威","建立了国际联盟","标志着近代国际关系体系的形成","废除了主权国家"],"a":2,"e":"和约结束三十年战争，确认主权国家平等原则，标志近代国际关系体系形成，故选C。","id":"tb-222","src":"教材"},{"book":"选必1","lesson":"第13课 当代中国的民族政策","k":"民族区域自治","q":"我国在少数民族聚居地区实行民族区域自治制度，设立自治区、自治州、自治县，行使自治权。这一制度","o":["以民族自决为前提","把国家统一与少数民族自治结合起来","取消了少数民族的特殊权益","照搬了苏联的联邦制"],"a":1,"e":"民族区域自治在国家统一领导下，保障少数民族当家作主，是适合中国国情的基本政治制度，故选B。","id":"tb-223","src":"教材"},{"book":"选必1","lesson":"第14课 当代中国的外交","k":"和平共处五项原则","q":"1953年周恩来首次提出和平共处五项原则，1955年万隆会议上周恩来提出“求同存异”方针。这些主张","o":["成为处理国与国关系的基本准则","以意识形态划界","只适用于社会主义国家","导致了中国外交孤立"],"a":0,"e":"和平共处五项原则超越社会制度和意识形态，成为国际关系基本准则，故选A。","id":"tb-224","src":"教材"},{"book":"选必1","lesson":"第15课 货币的使用与世界货币体系的形成","k":"古代货币","q":"北宋在四川出现“交子”，这是世界上最早的纸币；明清时期白银逐渐成为主要流通货币。这一变化","o":["说明铜钱退出流通","导致了自然经济解体","标志着银行制度建立","反映了商品经济发展和货币体系的演变"],"a":3,"e":"纸币出现和白银货币化都是商品经济发展的结果，反映货币体系演变，故选D。","id":"tb-225","src":"教材"},{"book":"选必1","lesson":"第16课 中国赋税制度的演变","k":"赋税制度","q":"唐朝两税法按资产征税，明朝一条鞭法赋役合并、折银征收，清朝摊丁入亩将丁银摊入田赋。这些改革的共同趋势是","o":["不断增加人头税","恢复实物征税","征税标准由人丁转向土地财产","加重农民徭役"],"a":2,"e":"从人丁为主到资产、土地为主，最终废除人头税，反映赋税制度日趋合理、人身控制放松，故选C。","id":"tb-226","src":"教材"},{"book":"选必1","lesson":"第17课 中国古代的户籍制度与社会治理","k":"户籍制度","q":"明朝以户为单位编制黄册，登记人口、田产，作为征收赋役的依据；清康熙时规定“滋生人丁，永不加赋”。这些措施","o":["使户籍制度消亡","加强了国家对基层的控制，后逐渐放松人身束缚","废除了土地私有制","导致了人口锐减"],"a":1,"e":"黄册强化户籍与赋役管理，随后“永不加赋”、摊丁入亩使户籍的赋税功能减弱、人身控制放松，故选B。","id":"tb-227","src":"教材"},{"book":"选必1","lesson":"第18课 世界主要国家的基层治理与社会保障","k":"社会保障","q":"1601年英国颁布《济贫法》，1948年英国宣布建成“福利国家”，建立从摇篮到坟墓的社会保障体系。这一发展","o":["有利于社会稳定，但也加重财政负担","消除了贫富差距","否定了资本主义制度","使英国经济持续高速增长"],"a":0,"e":"社会保障缓解贫困、维护稳定，但高福利造成财政负担和效率问题，故选A。","id":"tb-228","src":"教材"},{"book":"选必2","lesson":"第1课 从食物采集到食物生产","k":"农业起源","q":"大约1万年前，西亚培育小麦、大麦，中国培育水稻、粟，美洲培育玉米、马铃薯。农业的产生","o":["使人类完全依赖采集","导致人口减少","标志着国家的建立","使人类开始定居，出现剩余产品和私有制"],"a":3,"e":"农业产生使人类从迁徙走向定居，出现剩余产品，进而产生私有制、阶级和国家，故选D。","id":"tb-229","src":"教材"},{"book":"选必2","lesson":"第2课 新航路开辟后的食物物种交流","k":"物种交流","q":"新航路开辟后，美洲的玉米、马铃薯、甘薯传入中国，中国的茶叶、瓷器传入欧洲。这一交流","o":["只影响了欧洲","使美洲农业衰落","改变了各地饮食结构，促进了人口增长","阻断了洲际贸易"],"a":2,"e":"高产作物传播改善粮食供应、推动人口增长，丰富各地饮食文化，故选C。","id":"tb-230","src":"教材"},{"book":"选必2","lesson":"第4课 古代的生产工具与劳作","k":"生产工具","q":"春秋战国时期，铁制农具和牛耕逐渐推广；唐代出现曲辕犁，可调节犁地深浅。这些变化","o":["标志着工业革命开始","提高了农业生产效率","使畜牧业消失","导致土地公有制瓦解"],"a":1,"e":"铁犁牛耕和曲辕犁提高耕作效率，推动精耕细作农业发展，故选B。","id":"tb-231","src":"教材"},{"book":"选必2","lesson":"第5课 工业革命与工厂制度","k":"工厂制度","q":"工业革命后，工厂制度逐渐确立，工人集中在工厂劳动，按机器节奏分工协作，实行严格管理。工厂制度","o":["提高了生产效率，也带来工人劳动强度大等问题","使手工工场完全消失","保障了工人权益","消除了阶级差别"],"a":0,"e":"工厂制度促进生产组织化和效率提升，同时造成工人劳动条件恶劣、工时过长等问题，故选A。","id":"tb-232","src":"教材"},{"book":"选必2","lesson":"第8课 世界市场与商业贸易","k":"商业革命","q":"新航路开辟后，欧洲贸易中心由地中海沿岸转移到大西洋沿岸，商品种类和贸易规模扩大，股份公司、证券交易所出现。这一现象被称为","o":["工业革命","价格革命","农业革命","商业革命"],"a":3,"e":"贸易中心转移、商品种类增多、经营方式创新，统称“商业革命”；价格革命指金银流入引起物价上涨，故选D。","id":"tb-233","src":"教材"},{"book":"选必2","lesson":"第7课 古代的商业贸易","k":"货币与信贷","q":"唐朝出现柜坊和飞钱，宋朝出现交子，明清出现票号、钱庄。这些现象反映了","o":["政府垄断全部金融","自然经济彻底解体","商品经济发展推动金融创新","对外贸易完全停止"],"a":2,"e":"柜坊、飞钱、交子、票号都是商品经济与远程贸易发展催生的金融创新，故选C。","id":"tb-234","src":"教材"},{"book":"选必2","lesson":"第11课 近代以来的城市化进程","k":"城市化","q":"19世纪中期英国城市人口超过总人口一半，伦敦成为世界最大城市；同时出现住房拥挤、环境污染、疫病流行等问题。这说明城市化","o":["只带来社会进步","是工业化推动的，也带来“城市病”","使农村完全消失","始于20世纪"],"a":1,"e":"工业化吸引人口向城市集中，推动城市化，同时带来住房、环境、公共卫生等问题，故选B。","id":"tb-235","src":"教材"},{"book":"选必2","lesson":"第12课 水陆交通的变迁","k":"近代交通","q":"1814年史蒂芬孙发明蒸汽机车，1825年英国第一条铁路通车；1807年富尔顿发明汽船。这些发明","o":["改变了交通运输方式，加强了世界联系","发生在18世纪","以电力为动力","只用于军事"],"a":0,"e":"蒸汽机车和汽船推动交通运输革命，缩短时空距离、促进世界市场形成，故选A。","id":"tb-236","src":"教材"},{"book":"选必2","lesson":"第14课 历史上的疫病与医学成就","k":"疫病与公共卫生","q":"14世纪黑死病肆虐欧洲，造成人口大量死亡，也促使欧洲重视公共卫生、推动医学发展。这说明疫病","o":["只造成人口死亡，没有其他影响","与人类历史无关","只发生在欧洲","深刻影响人类社会，也推动公共卫生进步"],"a":3,"e":"疫病造成巨大灾难，也促使人们改善卫生条件、发展医学和公共卫生制度，故选D。","id":"tb-237","src":"教材"},{"book":"选必2","lesson":"第14课 历史上的疫病与医学成就","k":"中医药","q":"《黄帝内经》奠定中医理论基础，《伤寒杂病论》阐述辨证施治，《本草纲目》被誉为“东方药物巨典”。这些成就","o":["完全依赖西方医学","产生于同一朝代","体现了中华医学的独特体系","只记录药物，不论医理"],"a":2,"e":"三部典籍分别奠定理论基础、确立临床原则、总结药物学，体现中医独特体系，故选C。","id":"tb-238","src":"教材"},{"book":"选必2","lesson":"第15课 现代医疗卫生体系与社会生活","k":"现代医疗","q":"19世纪巴斯德创立微生物学，牛痘接种推广，20世纪青霉素发明，现代医疗保障制度逐步建立。这些成果","o":["消除了所有疾病","大大降低了死亡率，提高了人均预期寿命","只对发达国家有益","使传统医学完全消失"],"a":1,"e":"疫苗、抗生素和医疗保障体系显著降低死亡率、延长寿命，故选B。","id":"tb-239","src":"教材"},{"book":"选必3","lesson":"第1课 源远流长的中华文化","k":"中华文化特点","q":"中华文化在发展中吸收佛教、伊斯兰教、近代西方科学等外来文化，同时保持自身特色。这体现了中华文化","o":["包容性","封闭性","排他性","单一性"],"a":0,"e":"中华文化兼容并蓄、吸收外来文化并加以改造，体现包容性，故选A。","id":"tb-240","src":"教材"},{"book":"选必3","lesson":"第2课 中华文化的世界意义","k":"中华文化圈","q":"日本大化改新学习唐朝制度，朝鲜采用科举制，越南仿照中国建立官僚体制，形成“中华文化圈”。这说明","o":["周边国家完全被中国吞并","中华文化只输出不吸收","东亚各国文化完全相同","中华文化对周边国家产生深远影响"],"a":3,"e":"中国制度、文字、儒学、佛教传入周边，形成以中华文化为核心的东亚文化圈，故选D。","id":"tb-241","src":"教材"},{"book":"选必3","lesson":"第3课 古代西亚、非洲文化","k":"古代西亚文化","q":"古代西亚发明楔形文字，制定《汉谟拉比法典》，建造空中花园；古代埃及发明象形文字，制定太阳历。这些成就","o":["全部产生于古希腊","以民主政治为基础","说明西亚北非是人类文明的重要发源地","都使用字母文字"],"a":2,"e":"两河流域和尼罗河流域孕育文字、法律、天文历法等早期文明成果，是人类文明重要发源地，故选C。","id":"tb-242","src":"教材"},{"book":"选必3","lesson":"第4课 欧洲文化的形成","k":"欧洲文化","q":"欧洲文化以古希腊罗马文化为源头，吸收基督教文化，经文艺复兴、宗教改革、启蒙运动不断发展。这说明欧洲文化","o":["完全由基督教塑造","具有多元融合的特征","与古代文明无关","始终排斥外来文化"],"a":1,"e":"希腊罗马传统、基督教和日耳曼因素融合，经多次思想解放运动发展，体现多元融合，故选B。","id":"tb-243","src":"教材"},{"book":"选必3","lesson":"第5课 南亚、东亚与美洲的文化","k":"南亚文化","q":"古代印度形成种姓制度，婆罗门教、佛教、印度教相继兴起，创造梵文和史诗《罗摩衍那》。这些文化成就","o":["体现了印度社会的等级性和宗教性","以民主平等为核心","完全不受外来影响","只传播到欧洲"],"a":0,"e":"种姓制度与宗教紧密结合，构成印度传统文化的核心特征，故选A。","id":"tb-244","src":"教材"},{"book":"选必3","lesson":"第6课 古代人类的迁徙和区域文化的形成","k":"人口迁徙","q":"3—6世纪，日耳曼人进入罗马帝国，改变欧洲民族分布；13世纪蒙古西征，使亚欧内陆民族分布发生变化。这些迁徙","o":["使各地文化趋同","未产生任何影响","只发生在亚洲","促进了区域文化的形成与交流"],"a":3,"e":"大规模迁徙带来民族重组、文化碰撞与融合，推动新的区域文化形成，故选D。","id":"tb-245","src":"教材"},{"book":"选必3","lesson":"第7课 近代殖民活动和人口的跨地域转移","k":"殖民与人口","q":"新航路开辟后，欧洲人移居美洲，非洲黑人被贩卖到美洲，华工被招募到东南亚和美洲。这些现象","o":["使美洲原住民人口增加","阻止了文化传播","改变了美洲人口结构，形成多元文化","只发生在大洋洲"],"a":2,"e":"欧洲移民、非洲奴隶和亚洲劳工的迁入改变美洲族群结构，形成多元文化，故选C。","id":"tb-246","src":"教材"},{"book":"选必3","lesson":"第8课 现代社会的移民和多元文化","k":"移民社会","q":"新加坡独立后实行多元种族、多元文化政策，英语、华语、马来语、泰米尔语并用。这一做法","o":["消灭了各民族文化差异","有利于社会和谐与文化认同","导致社会分裂","排斥外来移民"],"a":1,"e":"尊重多元族群与文化，通过共同价值观凝聚认同，促进社会和谐，故选B。","id":"tb-247","src":"教材"},{"book":"选必3","lesson":"第9课 古代的商路、贸易与文化交流","k":"丝绸之路","q":"丝绸之路从长安经河西走廊、西域通往中亚、西亚和欧洲，中国的丝绸、瓷器西传，西方的香料、玻璃、佛教东来。这说明丝绸之路","o":["是物质贸易与文化交流的纽带","只是商贸通道","仅存在于汉代","以海上贸易为主"],"a":0,"e":"丝路不仅交流商品，也传播宗教、艺术、技术，是文明交流的纽带，故选A。","id":"tb-248","src":"教材"},{"book":"选必3","lesson":"第10课 近代以来的世界贸易与文化交流的扩展","k":"商品与文化","q":"17世纪中国茶传入欧洲，形成英国下午茶文化；欧洲的钟表、玻璃器传入中国。这说明","o":["文化传播只靠战争","贸易与文化无关","各国文化趋于一致","商品流动推动文化交流"],"a":3,"e":"商品贸易带动生活方式、审美观念传播，说明商品流动是文化交流的重要载体，故选D。","id":"tb-249","src":"教材"},{"book":"选必3","lesson":"第11课 古代战争与地域文化的演变","k":"亚历山大东征","q":"亚历山大东征在征服地区建立数十座以“亚历山大”命名的城市，希腊文化与东方文化在这些城市交汇。这说明战争","o":["只会带来破坏","使东方文化消亡","客观上促进了文化交流","阻止了文明交往"],"a":2,"e":"东征具有侵略性，但客观上推动希腊文化与东方文化交流融合，故选C。","id":"tb-250","src":"教材"},{"book":"选必3","lesson":"第12课 近代战争与西方文化的扩张","k":"拿破仑战争","q":"拿破仑战争将《拿破仑法典》和自由平等观念传播到欧洲各地，也激起被征服地区的民族意识。这说明拿破仑战争","o":["只传播了先进思想","具有传播革命成果和激发民族主义的双重影响","使欧洲实现统一","废除了欧洲封建制度"],"a":1,"e":"战争传播法国大革命成果，同时侵害他国主权、激发民族主义，具有双重影响，故选B。","id":"tb-251","src":"教材"},{"book":"选必3","lesson":"第13课 现代战争与不同文化的碰撞和交流","k":"一战与文化","q":"第一次世界大战削弱欧洲霸权，推动民族自决意识传播，印度、埃及、中国等地民族民主运动高涨。这说明一战","o":["促进了殖民地半殖民地民族觉醒","巩固了欧洲殖民统治","使世界殖民体系扩大","消除了民族矛盾"],"a":0,"e":"一战暴露西方文明弊端、削弱宗主国力量，推动亚非拉民族觉醒和民族解放运动，故选A。","id":"tb-252","src":"教材"},{"book":"选必3","lesson":"第14课 文化传承的多种载体及其发展","k":"文化传承","q":"中国古代书院讲学、活字印刷、藏书楼，近代图书馆、博物馆、学校教育的发展，都是文化传承的载体。这些载体","o":["只服务于统治阶级","产生于同一时期","取代了文字","使文化传承突破时空限制，走向大众化"],"a":3,"e":"印刷术、图书馆、博物馆、学校教育扩大文化传播范围，推动文化传承大众化，故选D。","id":"tb-253","src":"教材"},{"book":"选必3","lesson":"第15课 文化遗产：全人类共同的财富","k":"文化遗产保护","q":"1972年联合国教科文组织通过《世界遗产公约》，2003年通过《保护非物质文化遗产公约》。这些公约","o":["只保护发达国家的遗产","取代了各国的文物保护法","旨在保护全人类共同的文化遗产","禁止文化遗产的国际合作"],"a":2,"e":"两个公约确立世界遗产和非遗保护体系，推动国际合作保护人类共同财富，故选C。","id":"tb-254","src":"教材"},{"book":"选必1","lesson":"第5课 中国古代官员的选拔与管理","k":"监察制度","q":"汉武帝设刺史监察地方，唐朝设御史台，宋朝设提点刑狱司，明清设都察院和监察御史。这些机构的共同职责是","o":["掌管军事","监察百官、维护统治秩序","负责科举考试","管理财政"],"a":1,"e":"历代监察机构职责虽有差异，但核心都是监督官员、纠弹违法，维护统治秩序，故选B。","id":"tb-255","src":"教材"},{"book":"选必1","lesson":"第9课 近代西方的法律与教化","k":"罗马法","q":"罗马法从习惯法发展到成文法，从公民法发展到万民法，强调保护私有财产、法律面前公民平等。罗马法","o":["是近现代法律的源头之一","只适用于罗马贵族","废除了奴隶制度","产生于中世纪"],"a":0,"e":"罗马法的原则和体系为近代大陆法系所继承，是近现代法律重要源头，故选A。","id":"tb-256","src":"教材"},{"book":"选必1","lesson":"第10课 当代中国的法治与精神文明建设","k":"依法治国","q":"1954年第一届全国人民代表大会通过《中华人民共和国宪法》；1999年“依法治国”写入宪法；2020年《民法典》颁布。这些举措","o":["确立了君主立宪制","废除了人民代表大会制度","建立了联邦制","推动了社会主义法治国家建设"],"a":3,"e":"从五四宪法到依法治国入宪、民法典颁布，我国社会主义法治体系不断完善，故选D。","id":"tb-257","src":"教材"},{"book":"选必2","lesson":"第9课 20世纪以来人类的经济与生活","k":"经济模式","q":"20世纪30年代美国罗斯福新政加强国家干预，二战后西方国家普遍建立福利制度，70年代后又出现减少干预的趋势。这说明","o":["计划经济成为主流","自由放任始终不变","资本主义经济政策随形势不断调整","社会主义取代了资本主义"],"a":2,"e":"从自由放任到国家干预，再到适当减少干预，资本主义经济政策依据经济形势不断调整，故选C。","id":"tb-258","src":"教材"},{"book":"选必3","lesson":"第1课 源远流长的中华文化","k":"中华文化特点","q":"中华文明是世界上唯一没有中断的文明，文字、典籍、制度代代相传；同时吸收了佛教、近代科学等外来文化。这体现中华文明","o":["只有包容性","具有连续性和包容性","完全封闭","起源最晚"],"a":1,"e":"文明延续不断体现连续性，吸收外来文化体现包容性，故选B。","id":"tb-259","src":"教材"}]};
+const ALL = DATA.questions;
+const QMAP = {}; ALL.forEach(q => QMAP[q.id] = q);
+
+/* ============ 本地存档 ============ */
+const LS = 'hq_random_v1';
+const store = {
+  s: { rec: {}, wrong: [], fav: [], order: 'random' },
+  load() { try { const o = JSON.parse(localStorage.getItem(LS)); if (o) this.s = Object.assign(this.s, o); } catch (e) {} },
+  save() { try { localStorage.setItem(LS, JSON.stringify(this.s)); } catch (e) {} }
+};
+store.load();
+
+/* ============ 状态 ============ */
+const S = { list: [], idx: 0, ans: {}, t0: 0, mode: '', title: '', filter: { src: 'all', year: 'all', count: 20 } };
+let timerH = null;
+
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const shuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+
+/* ============ 首页 ============ */
+function poolOf(src, year) {
+  return ALL.filter(q => {
+    if (src === 'wrong') return store.s.wrong.includes(q.id);
+    if (src === 'fav') return store.s.fav.includes(q.id);
+    if (src === '教材') return q.src === '教材' && year === 'all';
+    if (src === '浙江' || src === '山东') {
+      if (q.src !== src) return false;
+      return year === 'all' || String(q.year) === String(year);
+    }
+    return year === 'all' || String(q.year) === String(year);
+  });
+}
+
+function renderHome() {
+  const rec = store.s.rec;
+  const done = Object.keys(rec).length;
+  const right = Object.values(rec).reduce((s, r) => s + (r.r || 0), 0);
+  const n = Object.values(rec).reduce((s, r) => s + (r.n || 0), 0);
+  $('#stTotal').textContent = ALL.length;
+  $('#stZt').textContent = ALL.filter(q => q.src !== '教材').length;
+  $('#stDone').textContent = done;
+  $('#stAcc').textContent = n ? pct(right, n) + '%' : '—';
+  $('#nAll').textContent = ALL.length;
+  $('#nZj').textContent = ALL.filter(q => q.src === '浙江').length;
+  $('#nSd').textContent = ALL.filter(q => q.src === '山东').length;
+  $('#nJc').textContent = ALL.filter(q => q.src === '教材').length;
+  $('#nWrong').textContent = store.s.wrong.length;
+  $('#nFav').textContent = store.s.fav.length;
+  $('#wrongCnt').textContent = store.s.wrong.length + ' 题';
+  $('#favCnt').textContent = store.s.fav.length + ' 题';
+  document.querySelectorAll('#srcChips .chip').forEach(c => c.classList.toggle('on', c.dataset.src === S.filter.src));
+  document.querySelectorAll('#cntChips .chip').forEach(c => c.classList.toggle('on', String(c.dataset.cnt) === String(S.filter.count)));
+  document.querySelectorAll('#yearChips .chip').forEach(c => c.classList.toggle('on', c.dataset.year === S.filter.year));
+  const isJc = S.filter.src === '教材' || S.filter.src === 'wrong' || S.filter.src === 'fav';
+  $('#yearChips').style.opacity = isJc ? .45 : 1;
+  $('#homeSub').textContent = '当前范围：' + srcName(S.filter.src) + (S.filter.year === 'all' ? '' : ' · ' + S.filter.year + '年') + ' · 共 ' + poolOf(S.filter.src, S.filter.year).length + ' 题';
+}
+function srcName(s) { return { all: '全部混合', '浙江': '浙江真题', '山东': '山东真题', '教材': '教材考点', wrong: '错题本', fav: '收藏夹' }[s] || s; }
+
+/* ============ 开始 ============ */
+function startPractice(pool, title, mode, useAll) {
+  if (!pool.length) { alert('这个范围还没有题目'); return; }
+  let list = shuffle(pool);
+  const c = S.filter.count;
+  if (!useAll && c !== 'all' && list.length > c) list = list.slice(0, c);
+  S.list = list.map(q => q.id);
+  S.idx = 0; S.ans = {}; S.t0 = Date.now(); S.mode = mode || ''; S.title = title || '';
+  show('quiz'); renderQ(); startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerH);
+  timerH = setInterval(() => {
+    const s = Math.floor((Date.now() - S.t0) / 1000);
+    $('#qTimer').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 500);
+}
+
+/* ============ 渲染 ============ */
+function renderQ() {
+  const q = QMAP[S.list[S.idx]];
+  $('#qCount').textContent = (S.idx + 1) + ' / ' + S.list.length;
+  $('#qBar').style.width = (S.idx / S.list.length * 100) + '%';
+  $('#qProg').textContent = '第 ' + (S.idx + 1) + ' 题 / 共 ' + S.list.length + ' 题';
+  const tag = q.src === '教材'
+    ? `<span class="tag">教材</span>${q.book}${q.lesson ? ' · ' + q.lesson : ''}`
+    : `<span class="tag ${q.src === '浙江' ? 'zj' : 'sd'}">${q.src} ${q.year}</span>第 ${q.no} 题`;
+  $('#qSrc').innerHTML = tag + (q.k ? `<span class="tag">${q.k}</span>` : '');
+  $('#qStem').innerHTML = (q.m ? `<span class="mat">${q.m}</span>` : '') + q.q;
+
+  const box = $('#qOpts'); box.innerHTML = '';
+  const chosen = S.ans[q.id];
+  q.o.forEach((t, i) => {
+    const b = el('button', 'opt');
+    b.innerHTML = `<span class="k">${'ABCD'[i]}</span><span>${t}</span>`;
+    if (chosen !== undefined) {
+      b.disabled = true;
+      if (i === q.a) b.classList.add('right');
+      else if (i === chosen) b.classList.add('wrong');
+      else b.classList.add('dim');
+    } else b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+
+  const fb = $('#qFb');
+  if (chosen !== undefined) {
+    const ok = chosen === q.a;
+    fb.className = 'fb show ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = `<div class="head">${ok ? '✓ 答对' : '✕ 答错，正确答案 ' + 'ABCD'[q.a]}</div><div>${q.e || ''}</div>
+      <span class="ref">出处：${q.src === '教材' ? q.book + (q.lesson ? ' · ' + q.lesson : '') : q.paper + ' 第' + q.no + '题'}</span>`;
+  } else { fb.className = 'fb'; fb.innerHTML = ''; }
+
+  $('#btnPrev').disabled = S.idx === 0;
+  $('#btnNext').textContent = S.idx === S.list.length - 1 ? '查看结果' : '下一题';
+  const fav = store.s.fav.includes(q.id);
+  $('#btnFavQ').classList.toggle('on', fav);
+  $('#btnFavQ').textContent = fav ? '★' : '☆';
+}
+
+function answer(i) {
+  const q = QMAP[S.list[S.idx]];
+  if (S.ans[q.id] !== undefined) return;
+  S.ans[q.id] = i;
+  const ok = i === q.a;
+  const r = store.s.rec[q.id] || { r: 0, n: 0 };
+  r.r += ok ? 1 : 0; r.n += 1; r.t = Date.now();
+  store.s.rec[q.id] = r;
+  if (ok) { if (S.mode === 'wrong') store.s.wrong = store.s.wrong.filter(x => x !== q.id); }
+  else { if (!store.s.wrong.includes(q.id)) store.s.wrong.push(q.id); }
+  store.save();
+  renderQ();
+  setTimeout(() => { const f = $('#qFb'); if (f && window.innerWidth < 700) f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 80);
+}
+
+/* ============ 结果 ============ */
+function showResult() {
+  clearInterval(timerH);
+  const ids = S.list;
+  const right = ids.filter(id => S.ans[id] === QMAP[id].a).length;
+  const wrong = ids.length - right;
+  const acc = pct(right, ids.length);
+  const sec = Math.floor((Date.now() - S.t0) / 1000);
+  $('#rScore').textContent = acc + '%';
+  $('#rRing').style.setProperty('--p', acc);
+  $('#rRight').textContent = right;
+  $('#rWrong').textContent = wrong;
+  $('#rTime').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  $('#rTitle').textContent = acc >= 90 ? '很稳，保持手感' : acc >= 75 ? '不错，错题再抠一遍' : acc >= 60 ? '有漏洞，回教材补' : '这一组要先回教材';
+  $('#rSub').textContent = S.title || '';
+  const box = $('#rList'); box.innerHTML = '';
+  const bad = ids.filter(id => S.ans[id] !== QMAP[id].a);
+  if (!bad.length) box.innerHTML = '<div class="empty">全对，这组没有错题。</div>';
+  bad.forEach(id => box.appendChild(itemCard(QMAP[id], S.ans[id])));
+  $('#btnRetryWrong').disabled = !bad.length;
+  show('result');
+}
+
+function itemCard(q, myAns) {
+  const box = el('div', 'item');
+  const ok = myAns === q.a;
+  const tag = q.src === '教材' ? `<span class="tag">教材</span>${q.book}${q.lesson ? ' · ' + q.lesson : ''}` : `<span class="tag ${q.src === '浙江' ? 'zj' : 'sd'}">${q.src}${q.year}</span>第${q.no}题`;
+  box.innerHTML = `<div class="it-q">${q.m ? '<span style="color:#8b8377">' + q.m + '</span><br>' : ''}${q.q}</div>
+    <div class="it-meta">${tag}<span class="tag ${ok ? 'ok' : (myAns === undefined ? '' : 'no')}">${myAns === undefined ? '共 ' + q.o.length + ' 个选项' : ok ? '答对' : '你选 ' + 'ABCD'[myAns]}</span><span>正确 ${'ABCD'[q.a]}</span></div>
+    <div class="it-body"><b>${'ABCD'[q.a]}.</b> ${q.o[q.a]}<br>${q.e || ''}</div>`;
+  box.onclick = () => box.classList.toggle('open');
+  return box;
+}
+
+/* ============ 列表 ============ */
+function showList(mode) {
+  const ids = (mode === 'wrong' ? store.s.wrong : store.s.fav).slice().reverse();
+  $('#listTitle').textContent = mode === 'wrong' ? '错题本' : '收藏夹';
+  $('#listCount').textContent = ids.length + ' 题';
+  const box = $('#listBody'); box.innerHTML = '';
+  if (!ids.length) box.innerHTML = `<div class="empty">${mode === 'wrong' ? '还没有错题' : '还没有收藏题目'}</div>`;
+  ids.forEach(id => {
+    const q = QMAP[id]; if (!q) return;
+    const card = itemCard(q, undefined);
+    const meta = card.querySelector('.it-meta');
+    meta.querySelectorAll('span:not(.tag)').forEach(s => s.remove());
+    meta.querySelector('.tag:last-of-type').textContent = '正确答案 ' + 'ABCD'[q.a];
+    box.appendChild(card);
+  });
+  $('#btnListPractice').onclick = () => startPractice(ids.map(i => QMAP[i]).filter(Boolean), mode === 'wrong' ? '错题重练' : '收藏重练', mode === 'wrong' ? 'wrong' : '', true);
+  $('#btnListClear').onclick = () => {
+    if (!confirm(mode === 'wrong' ? '清空全部错题？' : '清空全部收藏？')) return;
+    if (mode === 'wrong') store.s.wrong = []; else store.s.fav = [];
+    store.save(); showList(mode);
+  };
+  show('listView');
+}
+
+/* ============ 页面 ============ */
+function show(id) { ['home', 'quiz', 'result', 'listView'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); }
+
+/* ============ 事件 ============ */
+document.querySelectorAll('#srcChips .chip').forEach(c => c.onclick = () => { S.filter.src = c.dataset.src; if (['教材', 'wrong', 'fav'].includes(S.filter.src)) S.filter.year = 'all'; renderHome(); });
+document.querySelectorAll('#yearChips .chip').forEach(c => c.onclick = () => { if (['教材', 'wrong', 'fav'].includes(S.filter.src)) return; S.filter.year = c.dataset.year; renderHome(); });
+document.querySelectorAll('#cntChips .chip').forEach(c => c.onclick = () => { S.filter.count = c.dataset.cnt === 'all' ? 'all' : +c.dataset.cnt; renderHome(); });
+
+$('#btnStart').onclick = () => {
+  const pool = poolOf(S.filter.src, S.filter.year);
+  startPractice(pool, srcName(S.filter.src) + (S.filter.year === 'all' ? '' : ' ' + S.filter.year), S.filter.src === 'wrong' ? 'wrong' : '');
+};
+$('#goWrong').onclick = () => showList('wrong');
+$('#goFav').onclick = () => showList('fav');
+$('#btnWrong').onclick = () => showList('wrong');
+$('#btnFav').onclick = () => showList('fav');
+$('#btnBack3').onclick = () => { renderHome(); show('home'); };
+$('#btnHome2').onclick = () => { renderHome(); show('home'); };
+$('#btnQuit').onclick = () => { if (confirm('退出本组练习？已答记录会保留。')) { clearInterval(timerH); renderHome(); show('home'); } };
+$('#btnPrev').onclick = () => { if (S.idx > 0) { S.idx--; renderQ(); } };
+$('#btnNext').onclick = () => {
+  if (S.ans[S.list[S.idx]] === undefined) { alert('先选一个答案'); return; }
+  if (S.idx < S.list.length - 1) { S.idx++; renderQ(); } else showResult();
+};
+$('#btnFavQ').onclick = () => {
+  const id = S.list[S.idx];
+  if (store.s.fav.includes(id)) store.s.fav = store.s.fav.filter(x => x !== id); else store.s.fav.push(id);
+  store.save(); renderQ();
+};
+$('#btnAgain').onclick = () => { const pool = poolOf(S.filter.src, S.filter.year); startPractice(pool, S.title, S.mode); };
+$('#btnRetryWrong').onclick = () => {
+  const bad = S.list.filter(id => S.ans[id] !== QMAP[id].a);
+  startPractice(bad.map(i => QMAP[i]), '本轮错题', 'wrong', true);
+};
+$('#btnSet').onclick = () => { $('#maskSet').classList.remove('hidden'); syncSet(); };
+$('#btnSetClose').onclick = () => $('#maskSet').classList.add('hidden');
+$('#maskSet').onclick = e => { if (e.target.id === 'maskSet') $('#maskSet').classList.add('hidden'); };
+$('#setOrder').onclick = () => { store.s.order = store.s.order === 'random' ? 'seq' : 'random'; store.save(); syncSet(); };
+function syncSet() { $('#setOrder').textContent = (store.s.order === 'random' ? '随机' : '按题库顺序') + ' ›'; }
+$('#btnReset').onclick = () => {
+  if (!confirm('清除全部做题记录、错题和收藏？不可恢复。')) return;
+  store.s = { rec: {}, wrong: [], fav: [], order: store.s.order }; store.save(); renderHome(); $('#maskSet').classList.add('hidden');
+};
+
+document.addEventListener('keydown', e => {
+  if ($('#quiz').classList.contains('hidden')) return;
+  const k = e.key.toUpperCase();
+  if ('ABCD'.includes(k)) { const q = QMAP[S.list[S.idx]]; if (S.ans[q.id] === undefined) answer('ABCD'.indexOf(k)); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#btnNext').click(); }
+});
+
+renderHome();
+</script>
+</body>
+</html>
